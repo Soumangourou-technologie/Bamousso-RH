@@ -37,3 +37,12 @@ server/uploads/*
 !server/uploads/.gitkeep
 vite.config.ts.timestamp-*
 security-reports/
+
+# Binaires d'application — à distribuer via les releases / un store, pas dans Git
+*.apk
+*.aab
+
+# Clés de signature Android
+*.keystore
+*.jks
+keystore.properties

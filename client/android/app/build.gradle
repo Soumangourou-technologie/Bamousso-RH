@@ -1,5 +1,19 @@
 apply plugin: 'com.android.application'
 
+// Informations de signature chargées HORS du dépôt Git :
+//  - fichier keystore.properties (non suivi), ou
+//  - variables d'environnement BAMOUSSO_KEYSTORE_* (ex. en CI).
+// Aucun mot de passe ni keystore n'est committé dans ce fichier.
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+def resolveSigning = { String key, String envName ->
+    keystoreProperties.containsKey(key) ? keystoreProperties.getProperty(key) : System.getenv(envName)
+}
+def hasReleaseSigning = resolveSigning('storeFile', 'BAMOUSSO_KEYSTORE_FILE') != null
+
 android {
     namespace "com.soumangourou.bamoussorh"
     compileSdk rootProject.ext.compileSdkVersion
@@ -18,15 +32,22 @@ android {
     }
     signingConfigs {
         release {
-            storeFile file("bamousso-final.keystore")
-            storePassword "bamousso2026"
-            keyAlias "bamousso"
-            keyPassword "bamousso2026"
+            if (hasReleaseSigning) {
+                storeFile file(resolveSigning('storeFile', 'BAMOUSSO_KEYSTORE_FILE'))
+                storePassword resolveSigning('storePassword', 'BAMOUSSO_KEYSTORE_PASSWORD')
+                keyAlias resolveSigning('keyAlias', 'BAMOUSSO_KEY_ALIAS')
+                keyPassword resolveSigning('keyPassword', 'BAMOUSSO_KEY_PASSWORD')
+            }
         }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            // La signature n'est appliquée que si elle est configurée hors dépôt.
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn("Signature release non configurée (keystore.properties ou BAMOUSSO_KEYSTORE_* manquants) : build non signé.")
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
