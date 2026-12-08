@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Menu, RefreshCw } from 'lucide-react';
+import Brand from '../components/Brand';
 import Sidebar from '../components/Sidebar';
 import MobileNavbar from '../components/MobileNavbar';
 import NotificationCenter from '../components/NotificationCenter';
@@ -29,24 +30,25 @@ const MainLayout = () => {
       
       <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden md:ml-64 relative z-10">
         {/* Header - visible sur mobile et desktop pour les notifications */}
-        <header className="glass-card border-none px-6 sticky top-0 z-30 flex items-center justify-between h-20 shrink-0 mx-4 mt-4 rounded-3xl">
-          <div className="flex items-center gap-4">
+        <header className="glass-card border-none px-3 sm:px-6 sticky top-0 z-30 flex items-center justify-between h-20 shrink-0 mx-4 mt-4 rounded-3xl">
+          <div className="flex items-center gap-2 sm:gap-4">
             <div className="md:hidden flex items-center gap-3">
               <button 
+                aria-label="Ouvrir le menu"
                 onClick={() => setIsSidebarOpen(true)}
                 className="p-2 bg-brand-primary/10 rounded-xl text-brand-primary"
               >
                 <Menu className="w-6 h-6" />
               </button>
-              <span className="font-black text-2xl tracking-tighter text-brand-primary">BAMOUSSO</span>
+              <Brand compact />
             </div>
-            <span className="font-black text-xl text-white hidden md:inline-block tracking-tight">Tableau de Bord</span>
+            <span className="font-black text-xl text-text-primary hidden md:inline-block tracking-tight">Tableau de Bord</span>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <button 
               onClick={handleGlobalRefresh}
-              className={`p-2.5 rounded-2xl hover:bg-white dark:bg-[#1f1f1f]/10 transition-all duration-300 text-gray-400 hover:text-white ${isRefreshing ? 'animate-spin text-brand-primary' : ''}`}
+              className={`hidden sm:inline-flex p-2.5 rounded-2xl hover:bg-white dark:bg-[#1f1f1f]/10 transition-all duration-300 text-gray-400 hover:text-white ${isRefreshing ? 'animate-spin text-brand-primary' : ''}`}
               title="Rafraîchir les données"
             >
               <RefreshCw className="w-5 h-5" />

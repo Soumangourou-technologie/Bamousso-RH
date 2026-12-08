@@ -22,6 +22,7 @@ import Unauthorized from './pages/Unauthorized';
 import DashboardRedirect from './pages/DashboardRedirect';
 import ProtectedRoute from './components/ProtectedRoute';
 import Landing from './pages/Landing';
+import Audience from './pages/Audience';
 import Academy from "./pages/Academy";
 import { AcademyAdmin, AcademyTeam } from "./pages/AcademyManagement";
 import MainLayout from './layouts/MainLayout';
@@ -76,6 +77,8 @@ function App() {
           <NotificationProvider>
             <Routes>
               <Route path="/" element={<RootRoute />} />
+              <Route path="/particulier" element={<Audience kind="personal" />} />
+              <Route path="/entreprise" element={<Audience kind="company" />} />
               <Route path="/annuaire-pro" element={<ProfessionalDirectory />} />
               <Route path="/academie" element={<Academy />} />
               <Route path="/login" element={<Login />} />

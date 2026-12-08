@@ -2,22 +2,22 @@
   /* --- Chromatic Language (Functional Color Zones) --- */
   
   /* Brand - Northern Ivorian (Senufo) Premium Palette */
-  --chromatic-brand-900: #1a0f0a; /* Deep Ebony */
-  --chromatic-brand-800: #241611;
-  --chromatic-brand-700: #3e2723;
-  --chromatic-brand-primary: #ff5722; /* Vibrant Orange */
-  --chromatic-brand-accent: #d4a017; /* Savanna Gold */
+  --chromatic-brand-900: #172b24; /* Deep Ebony */
+  --chromatic-brand-800: #203b31;
+  --chromatic-brand-700: #335244;
+  --chromatic-brand-primary: #ad4f2d; /* Vibrant Orange */
+  --chromatic-brand-accent: #d4ad56; /* Savanna Gold */
 
   /* Surface - Deep & Premium (Default Senufo Dark Theme) */
-  --chromatic-surface-base: #1a0f0a; /* Deep Ebony */
-  --chromatic-surface-panel: rgba(36, 22, 17, 0.7); /* Glass Dark Chocolate */
-  --chromatic-surface-tonal: rgba(62, 39, 35, 0.4);
+  --chromatic-surface-base: #172b24; /* Deep Ebony */
+  --chromatic-surface-panel: #20372e; /* Glass Dark Chocolate */
+  --chromatic-surface-tonal: #294238;
   --chromatic-surface-border: rgba(255, 255, 255, 0.08);
   
   /* Text - High contrast against deep tones */
-  --chromatic-text-primary: #fdfaf6;
-  --chromatic-text-secondary: #e8dccb;
-  --chromatic-text-tertiary: #a1887f;
+  --chromatic-text-primary: #f7f4ed;
+  --chromatic-text-secondary: #d7dacc;
+  --chromatic-text-tertiary: #aab9a9;
   --chromatic-text-on-brand: #ffffff;
 
   /* Status */
@@ -47,30 +47,32 @@
   --line-height-body: 1.6;
 }
 
-/* Light Mode - Mode Jour */
-.light {
+/* Warm ivory shared by public pages and workspace modules. */
+:root, .light {
   /* Surface - Light & Clean */
-  --chromatic-surface-base: #fdfaf6; /* Warm off-white */
-  --chromatic-surface-panel: rgba(255, 255, 255, 0.85); /* Glass White */
-  --chromatic-surface-tonal: rgba(232, 220, 203, 0.4);
-  --chromatic-surface-border: rgba(26, 15, 10, 0.08);
+  --chromatic-surface-base: #f7f4ed; /* Warm off-white */
+  --chromatic-surface-panel: #fffdf8; /* Glass White */
+  --chromatic-surface-tonal: #eee9dd;
+  --chromatic-surface-border: #deddd1;
   
   /* Text - High contrast against light tones */
-  --chromatic-text-primary: #1a0f0a; /* Deep Ebony text */
-  --chromatic-text-secondary: #3e2723;
-  --chromatic-text-tertiary: #795548;
+  --chromatic-text-primary: #172b24; /* Deep Ebony text */
+  --chromatic-text-secondary: #335244;
+  --chromatic-text-tertiary: #6e7568;
 }
 
 /* Dark Mode - Senufo Premium Theme */
 .dark {
   /* Surface - Deep & Premium */
-  --chromatic-surface-base: #1a0f0a; /* Deep Ebony */
-  --chromatic-surface-panel: rgba(36, 22, 17, 0.7); /* Glass Dark Chocolate */
-  --chromatic-surface-tonal: rgba(62, 39, 35, 0.4);
+  --chromatic-surface-base: #172b24; /* Deep Ebony */
+  --chromatic-surface-panel: #20372e; /* Glass Dark Chocolate */
+  --chromatic-surface-tonal: #294238;
   --chromatic-surface-border: rgba(255, 255, 255, 0.08);
   
   /* Text - High contrast against deep tones */
-  --chromatic-text-primary: #fdfaf6;
-  --chromatic-text-secondary: #e8dccb;
-  --chromatic-text-tertiary: #a1887f;
+  --chromatic-text-primary: #f7f4ed;
+  --chromatic-text-secondary: #d7dacc;
+  --chromatic-text-tertiary: #aab9a9;
 }
+
+.dark { --chromatic-brand-primary: #efa577; --chromatic-text-tertiary: #b9c4b5; }

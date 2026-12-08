@@ -5,6 +5,9 @@ import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
 import { Eye, EyeOff, Lock, Mail, ArrowRight } from 'lucide-react';
 import { motion } from 'framer-motion';
+import Brand from '../components/Brand';
+import ExperienceHeader from '../components/ExperienceHeader';
+import { loginDestination } from '../utils/navigation';
 
 const Login = () => {
   const { register, handleSubmit, formState: { errors } } = useForm();
@@ -28,12 +31,8 @@ const Login = () => {
         const destination = typeof courseId === 'string' ? `/academie?formation=${encodeURIComponent(courseId)}` : '/academie';
         navigate(destination, { replace: true });
       } else {
-        const role = response.data.user?.role;
-        if (role === 'SUPER_ADMIN') navigate('/dashboard/super-admin');
-        else if (role === 'COMPANY_ADMIN') navigate('/espace-entreprise');
-        else if (role === 'PERSONAL') navigate('/espace-personnel');
-        else if (role === 'HR_MANAGER' || role === 'HR_ASSISTANT' || role === 'RH') navigate('/dashboard/hr');
-        else navigate('/dashboard/employee');
+        const from = location.state?.from ?? new URLSearchParams(location.search).get('from');
+        navigate(loginDestination(response.data.user?.role, from), { replace: true });
       }
     } catch (err: any) {
       const status = err.response?.status;
@@ -45,7 +44,7 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-base px-4 relative overflow-hidden">
+    <div className="bm-experience"><ExperienceHeader /><div className="bm-auth-body min-h-screen flex items-center justify-center bg-surface-base px-4 relative overflow-hidden">
       {/* Premium Background elements */}
       <div className="absolute top-0 left-0 w-full h-full bg-[url('/bg-pattern.jpg')] opacity-[0.03] dark:opacity-5 pointer-events-none" />
       <div className="absolute -top-40 -right-40 w-96 h-96 bg-brand-primary/20 blur-[120px] rounded-full pointer-events-none" />
@@ -57,9 +56,7 @@ const Login = () => {
         className="glass-card p-10 rounded-[3rem] w-full max-w-md border-black/10 dark:border-white/10 shadow-2xl relative z-10"
       >
         <div className="text-center mb-10">
-          <div className="w-20 h-20 bg-brand-primary/10 rounded-3xl flex items-center justify-center mx-auto mb-6 border border-brand-primary/20">
-            <Lock className="w-10 h-10 text-brand-primary" />
-          </div>
+          <div className="flex justify-center mb-8"><Brand /></div>
           <h2 className="text-4xl font-black text-gray-900 dark:text-white tracking-tight mb-2">Connexion à Bamousso</h2>
           <p className="text-gray-500 dark:text-gray-400 font-medium">Accédez à votre espace personnel ou entreprise.</p>
         </div>
@@ -69,7 +66,8 @@ const Login = () => {
           <motion.div 
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
-            className="bg-red-500/10 border border-red-500/20 text-red-400 px-6 py-4 rounded-2xl mb-8 text-sm font-bold flex items-center gap-3"
+            role="alert"
+            className="bg-red-500/10 border border-red-500/20 text-red-800 dark:text-red-300 px-6 py-4 rounded-2xl mb-8 text-sm font-bold flex items-center gap-3"
           >
             <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
             {error}
@@ -78,13 +76,13 @@ const Login = () => {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="space-y-2">
-            <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] ml-2">Email Professionnel</label>
+            <label htmlFor="login-email" className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] ml-2">Adresse e-mail</label>
             <div className="relative">
               <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
               <input
-                {...register('email', { required: 'Email requis' })}
+                id="login-email" autoComplete="email" {...register('email', { required: 'Email requis' })}
                 type="email"
-                placeholder="nom@entreprise.com"
+                placeholder="nom@exemple.com"
                 className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl pl-14 pr-6 py-5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-600 focus:outline-none focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/20 transition-all font-bold"
               />
             </div>
@@ -92,17 +90,18 @@ const Login = () => {
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] ml-2">Mot de passe</label>
+            <label htmlFor="login-password" className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] ml-2">Mot de passe</label>
             <div className="relative">
               <Lock className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
               <input
-                {...register('password', { required: 'Mot de passe requis' })}
+                id="login-password" autoComplete="current-password" {...register('password', { required: 'Mot de passe requis' })}
                 type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
                 className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl pl-14 pr-14 py-5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-600 focus:outline-none focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/20 transition-all font-bold"
               />
               <button
                 type="button"
+                aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
               >
@@ -134,12 +133,12 @@ const Login = () => {
           <p className="text-gray-500 font-bold text-sm">
             Pas encore de compte ?{' '}
             <Link to="/register" className="text-brand-primary hover:text-brand-accent transition-colors">
-              Créer un espace entreprise
+              Choisir mon type de compte
             </Link>
           </p>
         </div>
       </motion.div>
-    </div>
+    </div></div>
   );
 };
 

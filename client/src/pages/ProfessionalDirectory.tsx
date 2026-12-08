@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import ExperienceHeader from '../components/ExperienceHeader';
 import { Link } from 'react-router-dom';
 import api from '../utils/api';
 import { DirectOrderForm } from './DirectOrders';
@@ -49,7 +50,7 @@ const emptyProfile: Profile = {
   sector: '', city: '', description: '', address: '', email: '', phone: '', published: false,
 };
 const inputClass = 'w-full rounded-lg border border-gray-400 bg-transparent px-3 py-2';
-const buttonClass = 'rounded-lg bg-indigo-700 px-4 py-2 font-semibold text-white disabled:opacity-50';
+const buttonClass = 'rounded-lg bg-brand-900 px-4 py-2 font-semibold text-white disabled:opacity-50';
 
 export default function ProfessionalDirectory() {
   const { user } = useAuth();
@@ -86,13 +87,13 @@ export default function ProfessionalDirectory() {
   }
 
   return (
-    <main className="min-h-screen bg-white p-6 text-gray-900 dark:bg-gray-950 dark:text-white">
+    <div className="bm-experience"><ExperienceHeader /><main className="min-h-screen bg-surface-base p-6 text-text-primary">
       <div className="mx-auto max-w-5xl space-y-5">
         <Link to="/" className="underline">Accueil Bamousso</Link>
         <h1 className="text-3xl font-bold">Annuaire Pro</h1>
         {!criteria.q && criteria.page === 1 && featured.length > 0 && (
-          <section aria-label="Fournisseurs mis en avant" className="space-y-3 rounded-xl border border-teal-500 bg-teal-50 p-4 text-slate-900">
-            <h2 className="text-xl font-bold text-slate-900">Fournisseurs mis en avant</h2>
+          <section aria-label="Fournisseurs mis en avant" className="space-y-3 rounded-xl border border-surface-border bg-surface-tonal p-4 text-text-primary">
+            <h2 className="text-xl font-bold text-text-primary">Fournisseurs mis en avant</h2>
             <ul className="flex flex-wrap gap-3">
               {featured.map(profile => <li key={profile.companyId}>
                 <button type="button" className="rounded border border-teal-700 bg-white px-3 py-2 text-teal-900 underline" onClick={() => {
@@ -147,7 +148,7 @@ export default function ProfessionalDirectory() {
           </nav>
         )}
       </div>
-    </main>
+    </main></div>
   );
 }
 
