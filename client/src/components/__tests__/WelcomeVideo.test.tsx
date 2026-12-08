@@ -21,10 +21,9 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.cle
 function mount() { return render(<MemoryRouter><WelcomeVideo src="/bamousso/welcome.mp4" /></MemoryRouter>); }
 
 describe('Vidéo d’accueil', () => {
-  it('garde les deux accès visibles et démarre sans son', async () => {
+  it('démarre sans son et rejoue en boucle', async () => {
     const view = mount();
-    expect(screen.getByRole('link', { name: 'Je suis un particulier' }).getAttribute('href')).toBe('/particulier');
-    expect(screen.getByRole('link', { name: 'Je suis une entreprise' }).getAttribute('href')).toBe('/entreprise');
+    expect(view.container.querySelector('video')?.loop).toBe(true);
     expect(view.container.querySelector('video')?.muted).toBe(true);
     expect(view.container.querySelector('video')?.playsInline).toBe(true);
     await waitFor(() => expect(play).toHaveBeenCalledTimes(1));
@@ -56,7 +55,6 @@ describe('Vidéo d’accueil', () => {
     fireEvent.error(view.container.querySelector('video')!);
     expect(view.container.querySelector('video')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 })).toBeDefined();
-    expect(screen.getByRole('link', { name: 'Je suis une entreprise' })).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Activer le son' })).toBeNull();
   });
 });

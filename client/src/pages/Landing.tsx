@@ -64,7 +64,7 @@ export default function Landing() {
   }, []);
 
   const whatsapp = contacts.length ? contacts : [contactFallback];
-  const welcomeVideo = import.meta.env.VITE_WELCOME_VIDEO_URL;
+  const welcomeVideo = import.meta.env.VITE_WELCOME_VIDEO_URL || '/bamousso/bamousso-accueil.mp4';
   return (
     <div className="bmh">
       <a className="bmh-skip" href="#contenu">Aller au contenu</a>
