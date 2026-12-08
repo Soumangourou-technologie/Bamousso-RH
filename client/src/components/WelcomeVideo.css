@@ -1,0 +1,15 @@
+.bm-welcome { position:relative; min-height:620px; min-height:min(740px,calc(100svh - 95px)); isolation:isolate; overflow:hidden; background:#172b24; color:#fff8eb; display:flex; align-items:center; }
+.bm-welcome-poster,.bm-welcome-film,.bm-welcome-shade { position:absolute; inset:0; width:100%; height:100%; }
+.bm-welcome-poster,.bm-welcome-film { object-fit:cover; object-position:center; }
+.bm-welcome-poster { z-index:-3; }.bm-welcome-film { z-index:-2; }
+.bm-welcome-shade { z-index:-1; background:linear-gradient(90deg,rgba(9,26,19,.86),rgba(9,26,19,.65) 48%,rgba(9,26,19,.2)),linear-gradient(0deg,rgba(9,26,19,.5),transparent 40%); }
+.bm-welcome-content { padding-block:80px 110px; }
+.bm-welcome-eyebrow { color:#f0cd83; font-size:11px; font-weight:750; letter-spacing:.17em; text-transform:uppercase; margin-bottom:25px; }
+.bm-welcome h1 { color:#fff8eb; font-size:clamp(2.6rem,5.3vw,5rem); line-height:1.06; letter-spacing:-.055em; max-width:18ch; }
+.bm-welcome h1 span { color:#e9c878; }
+.bm-welcome-copy { font-size:clamp(1rem,1.5vw,1.2rem); line-height:1.7; color:#f0f0e5; max-width:48ch; margin-block:24px 30px; }
+.bm-welcome-company { color:#fff8eb; border-color:rgba(255,248,235,.65); background:rgba(15,35,26,.5); }
+.bm-welcome-controls { position:absolute; right:max(32px,calc((100vw - 1200px)/2)); bottom:26px; display:flex; flex-wrap:wrap; gap:9px; }
+.bm-welcome-controls button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-width:44px; min-height:44px; padding:10px 15px; color:#fff8eb; background:rgba(9,26,19,.8); border:1px solid rgba(255,248,235,.55); border-radius:99px; font-size:12px; font-weight:650; cursor:pointer; }
+.bm-welcome :focus-visible { outline:3px solid #e9c878; outline-offset:4px; }
+@media(max-width:640px) { .bm-welcome { min-height:580px; }.bm-welcome-content { padding-block:60px 120px; }.bm-welcome h1 { font-size:clamp(2.5rem,10vw,3.4rem); }.bm-welcome-controls { right:16px; bottom:22px; }.bm-welcome-film,.bm-welcome-poster { object-position:65% center; }.bm-welcome-shade { background:linear-gradient(90deg,rgba(9,26,19,.88),rgba(9,26,19,.6)); }.bm-welcome .bm-actions { align-items:stretch; flex-direction:column; max-width:300px; } }
