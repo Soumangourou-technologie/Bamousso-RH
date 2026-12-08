@@ -100,7 +100,7 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
         <Link to={user?.role === 'PERSONAL' ? '/espace-personnel' : user ? '/dashboard' : '/'} className="font-semibold text-brand-primary hover:underline">
           {user ? 'Retour au tableau de bord' : 'Retour à l’accueil'}
         </Link>
-        <header className="space-y-2 rounded-xl bg-teal-950 p-6 text-white">
+        <header className="space-y-2 rounded-xl bg-brand-900 p-6 text-white">
           <h1 className="text-3xl font-bold">Bamousso Académie</h1>
           <p>Des formations pratiques pour développer tes compétences professionnelles.</p>
         </header>
