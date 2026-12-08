@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Menu, RefreshCw } from 'lucide-react';
+import Brand from '../components/Brand';
 import Sidebar from '../components/Sidebar';
 import MobileNavbar from '../components/MobileNavbar';
 import NotificationCenter from '../components/NotificationCenter';
@@ -33,14 +34,15 @@ const MainLayout = () => {
           <div className="flex items-center gap-4">
             <div className="md:hidden flex items-center gap-3">
               <button 
+                aria-label="Ouvrir le menu"
                 onClick={() => setIsSidebarOpen(true)}
                 className="p-2 bg-brand-primary/10 rounded-xl text-brand-primary"
               >
                 <Menu className="w-6 h-6" />
               </button>
-              <span className="font-black text-2xl tracking-tighter text-brand-primary">BAMOUSSO</span>
+              <Brand compact />
             </div>
-            <span className="font-black text-xl text-white hidden md:inline-block tracking-tight">Tableau de Bord</span>
+            <span className="font-black text-xl text-text-primary hidden md:inline-block tracking-tight">Tableau de Bord</span>
           </div>
 
           <div className="flex items-center gap-4">

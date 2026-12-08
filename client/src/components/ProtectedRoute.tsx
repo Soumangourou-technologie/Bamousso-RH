@@ -20,7 +20,7 @@ const ProtectedRoute = ({ allowedRoles, allowedPermissions, allowPersonal }: Pro
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to="/login" state={{ from: location.pathname + location.search + location.hash }} replace />;
   }
 
   if (user.role === "PERSONAL" && !allowPersonal) return <Navigate to="/espace-personnel" replace />;

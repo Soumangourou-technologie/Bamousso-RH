@@ -123,13 +123,14 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const fetchLatestInfo = async () => {
       try {
-        const response = await api.get('/auth/me');
+        const response = await api.get('/auth/me', { timeout: 15000 });
         if (response.data.success) {
           const { user: latestUser, company: latestCompany } = response.data;
           setUser(latestUser);
           setCompany(latestCompany);
           localStorage.setItem('user', JSON.stringify(latestUser));
           if (latestCompany) localStorage.setItem('company', JSON.stringify(latestCompany));
+          else localStorage.removeItem('company');
         }
       } catch (error: any) {
         // Ne déconnecter l'utilisateur que si l'erreur est un 401 (Non autorisé)
@@ -140,12 +141,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setUser(null);
           setCompany(null);
         } else {
-          // Erreur réseau ou autre : on essaie de restaurer depuis le localStorage
-          console.log("Erreur de connexion à l'API, restauration depuis le cache local.");
-          const cachedUser = localStorage.getItem('user');
-          const cachedCompany = localStorage.getItem('company');
-          if (cachedUser) setUser(JSON.parse(cachedUser));
-          if (cachedCompany) setCompany(JSON.parse(cachedCompany));
+          // A cached role is not proof of an active session. Keep public navigation usable.
+          console.warn('Vérification de session indisponible. Une nouvelle connexion est nécessaire.');
         }
       } finally {
         setIsLoading(false);

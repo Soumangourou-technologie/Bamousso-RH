@@ -1,10 +1,10 @@
 .bmh {
-  --ink: #102c28;
-  --muted: #4e6058;
-  --paper: #faf8f1;
-  --line: #d9dfd4;
-  --green: #145a47;
-  --orange: #a94a22;
+  --ink: var(--chromatic-text-primary);
+  --muted: var(--chromatic-text-secondary);
+  --paper: var(--chromatic-surface-base);
+  --line: var(--chromatic-surface-border);
+  --green: var(--chromatic-brand-primary);
+  --orange: var(--chromatic-brand-primary);
   min-height: 100vh;
   background: var(--paper);
   color: var(--ink);
@@ -25,10 +25,10 @@
 .bmh-nav-links a:hover, .bmh-resources a:hover { color: var(--orange); }
 .bmh-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 10px 17px; border-radius: 10px; border: 1px solid transparent; font-weight: 720; font-size: 14px; line-height: 1.25; text-align: center; cursor: pointer; }
 .bmh-button svg, .bmh-shortcuts svg { flex: none; }
-.bmh-button-primary { background: var(--ink); color: white; }
+.bmh-button-primary { background: var(--chromatic-brand-900); color: #fff8eb; }
 .bmh-button-primary:hover { background: #23624d; }
 .bmh-button-outline { border-color: #acbdb2; color: var(--ink); }
-.bmh-button-outline:hover { background: #e8ede2; }
+.bmh-button-outline:hover { background: var(--chromatic-surface-tonal); }
 .bmh-hero { padding-block: clamp(45px, 6vw, 85px) 40px; text-align: center; }
 .bmh-hero > .bmh-kicker { justify-content: center; }
 .bmh-kicker { display: flex; align-items: center; gap: 9px; color: var(--green); text-transform: uppercase; font-size: 11px; font-weight: 850; letter-spacing: .16em; }
@@ -39,7 +39,7 @@
 .bmh-section { padding-block: 64px; }
 .bmh h2 { margin-top: 9px; font-size: clamp(1.85rem, 3.8vw, 3.1rem); line-height: 1.08; letter-spacing: -.055em; font-weight: 820; }
 .bmh-audiences { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; max-width: 790px; margin-inline: auto; text-align: left; }
-.bmh-audience { display: flex; flex-direction: column; overflow: hidden; min-width: 0; border: 1px solid var(--line); border-radius: 17px; background: #fffefa; }
+.bmh-audience { display: flex; flex-direction: column; overflow: hidden; min-width: 0; border: 1px solid var(--line); border-radius: 17px; background: var(--chromatic-surface-panel); }
 .bmh-audience-photo { display: block; width: 100%; height: auto; aspect-ratio: 2; object-fit: cover; object-position: center 32%; background: #e7eee4; }
 .bmh-audience-content { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: 11px; padding: clamp(16px, 2.2vw, 24px); }
 .bmh-audience p { color: var(--muted); font-size: 14px; line-height: 1.6; }
@@ -50,7 +50,7 @@
 .bmh-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .bmh-shortcuts a { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 720; }
 .bmh-shortcuts a svg:last-child { margin-left: auto; }
-.bmh-shortcuts a:hover { background: #e8ede2; }
+.bmh-shortcuts a:hover { background: var(--chromatic-surface-tonal); }
 .bmh-resources { border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 45px; }
 .bmh-resources ul, .bmh-resources h2 { margin-bottom: 16px; }
 .bmh-resources li a, .bmh-resources summary { display: flex; align-items: center; gap: 9px; min-height: 47px; border-top: 1px solid var(--line); padding: 9px 0; font-weight: 720; }
@@ -86,3 +86,7 @@
   .bmh-contact { margin-bottom: 26px; }
   .bmh-footer > div { flex-wrap: wrap; }
 }
+
+.bmh-hero { position:relative }.bmh-hero::before { content:'';position:absolute;top:0;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,#d4ad56 0 24px,transparent 24px 32px,#a94a22 32px 40px,transparent 40px 48px);opacity:.65 }
+.bmh h1 { letter-spacing:-.065em }.bmh-audiences { max-width:980px;gap:24px;margin-top:36px }.bmh-audience { border-radius:22px;transition:transform .2s }.bmh-audience:hover { transform:translateY(-3px) }.bmh-audience-photo { aspect-ratio:2.3 }.bmh-audience-content { padding:25px;gap:13px }.bmh-audience h2 { width:100%;font-size:26px }.bmh-audience h2 a { display:flex;align-items:center;justify-content:space-between }.bmh-audience h2 a svg { color:var(--orange) }.bmh-audience .bmh-button { border-radius:999px }.bmh-explore { max-width:980px;padding-block:15px 55px }.bmh-hero-text { max-width:64ch }
+@media(max-width:690px) { .bmh-audiences { gap:18px }.bmh-hero h1 { font-size:2.6rem }.bmh-audience-content { padding:22px } }

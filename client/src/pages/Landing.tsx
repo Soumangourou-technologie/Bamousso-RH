@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, Building2, GraduationCap, MessageCircle, Store } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, GraduationCap, MessageCircle, Store } from 'lucide-react';
 import api from '../utils/api';
 import './Landing.css';
+import ExperienceHeader from '../components/ExperienceHeader';
 
 const audiences = [
   {
-    title: 'Particulier', image: '/bamousso/particulier.webp', path: '/register/personnel',
+    title: 'Particulier', image: '/bamousso/particulier.webp', path: '/particulier',
     description: 'Trouvez un emploi, déposez votre CV et suivez des formations à votre rythme.',
-    action: 'Créer un compte personnel',
+    action: 'Explorer mon espace',
   },
   {
-    title: 'Entreprise', image: '/bamousso/entreprise.webp', path: '/register/entreprise',
+    title: 'Entreprise', image: '/bamousso/entreprise.webp', path: '/entreprise',
     description: 'Gérez vos équipes, recrutez et trouvez des fournisseurs pour votre activité.',
-    action: 'Créer un compte entreprise',
+    action: 'Découvrir les solutions',
   },
 ];
 
@@ -65,28 +66,19 @@ export default function Landing() {
   return (
     <div className="bmh">
       <a className="bmh-skip" href="#contenu">Aller au contenu</a>
-      <header className="bmh-header">
-        <div className="bmh-shell bmh-nav">
-          <Link className="bmh-brand" to="/" aria-label="Bamousso, accueil"><span><Building2 size={20} /></span>Bamousso<span className="bmh-brand-dot">.</span></Link>
-          <nav className="bmh-nav-links" aria-label="Navigation principale">
-            <a href="#features">Explorer</a>
-            <a href="#faq">Aide</a>
-          </nav>
-          <Link className="bmh-button bmh-button-outline" to="/login">Se connecter <ArrowUpRight size={15} aria-hidden="true" /></Link>
-        </div>
-      </header>
+      <ExperienceHeader />
 
       <main id="contenu">
         <section className="bmh-shell bmh-hero" aria-labelledby="bmh-title">
-          <p className="bmh-kicker"><i /> Conçu en Côte d’Ivoire</p>
-          <h1 id="bmh-title">Un espace pour travailler<br className="bmh-desktop-break" /> et se développer</h1>
-          <p className="bmh-hero-text">Emploi et formations pour les particuliers. Gestion RH, recrutement et annuaire pour les entreprises.</p>
+          <p className="bmh-kicker"><i /> L’héritage africain. L’élan de demain.</p>
+          <h1 id="bmh-title">Les talents d’ici.<br className="bmh-desktop-break" /> Les ambitions de demain.</h1>
+          <p className="bmh-hero-text">Bamousso, la mère des RH. Un même élan pour prendre soin de vos équipes, révéler vos talents et faire grandir votre activité.</p>
           <div className="bmh-audiences">
             {audiences.map(({ title, image, path, description, action }) => (
               <article className="bmh-audience" key={path}>
                 <img className="bmh-audience-photo" src={image} alt="" width={960} height={640} decoding="async" />
                 <div className="bmh-audience-content">
-                  <h2>{title}</h2>
+                  <h2><Link to={path}>{title}<ArrowUpRight size={22} aria-hidden="true" /></Link></h2>
                   <p>{description}</p>
                   <Link className="bmh-button bmh-button-primary" to={path}>{action}<ArrowRight size={16} aria-hidden="true" /></Link>
                 </div>

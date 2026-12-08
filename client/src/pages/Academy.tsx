@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import ExperienceHeader from '../components/ExperienceHeader';
 import { Link, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { useAuth } from '../context/AuthContext';
@@ -14,8 +15,8 @@ type Progress = {
   questions: { prompt: string; options: string[] }[];
 };
 
-export const academyButton = 'rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white hover:bg-teal-900 disabled:opacity-50';
-export const academyCard = 'space-y-4 rounded-xl border border-slate-200 bg-white p-6';
+export const academyButton = 'rounded-lg bg-brand-900 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-50';
+export const academyCard = 'space-y-4 rounded-xl border border-surface-border bg-surface-panel p-6';
 
 type Summary = { id: string; title: string; description: string; durationMinutes: number; lessonCount: number };
 
@@ -94,9 +95,9 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
   const quizAvailable = progress?.enrolled && completed === progress.lessons.length;
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900">
+    <div className="bm-experience"><ExperienceHeader /><main className="min-h-screen bg-surface-base px-4 py-8 text-text-primary">
       <div className="mx-auto max-w-3xl space-y-6">
-        <Link to={user?.role === 'PERSONAL' ? '/espace-personnel' : user ? '/dashboard' : '/'} className="font-semibold text-teal-800 hover:underline">
+        <Link to={user?.role === 'PERSONAL' ? '/espace-personnel' : user ? '/dashboard' : '/'} className="font-semibold text-brand-primary hover:underline">
           {user ? 'Retour au tableau de bord' : 'Retour à l’accueil'}
         </Link>
         <header className="space-y-2 rounded-xl bg-teal-950 p-6 text-white">
@@ -107,12 +108,12 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
           <h2 className="text-xl font-bold">Catalogue</h2>
           <ul className="space-y-2">
             {catalogue.map(item => <li key={item.id}>
-              <Link className="font-semibold text-teal-800 underline" to={`?formation=${encodeURIComponent(item.id)}`}>{item.title}</Link>
+              <Link className="font-semibold text-brand-primary underline" to={`?formation=${encodeURIComponent(item.id)}`}>{item.title}</Link>
               <span className="ml-2 text-sm">{item.durationMinutes} min · {item.lessonCount} leçon(s)</span>
             </li>)}
           </ul>
-          {user?.role === 'SUPER_ADMIN' && <Link className="inline-block text-teal-800 underline" to="/academie/gestion">Gérer les formations</Link>}
-          {user?.role === 'COMPANY_ADMIN' && <Link className="inline-block text-teal-800 underline" to="/academie/equipe">Former mon équipe</Link>}
+          {user?.role === 'SUPER_ADMIN' && <Link className="inline-block text-brand-primary underline" to="/academie/gestion">Gérer les formations</Link>}
+          {user?.role === 'COMPANY_ADMIN' && <Link className="inline-block text-brand-primary underline" to="/academie/equipe">Former mon équipe</Link>}
         </section>
         {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-red-800">{error}</p>}
         {course && (
@@ -125,13 +126,13 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
             )}
             {!isLoading && !user && <div className="flex flex-wrap gap-3">
               <Link className={`${button} inline-block`} to="/login" state={{ returnToAcademy: true, courseId }}>Se connecter pour s’inscrire</Link>
-              <Link className="self-center font-semibold text-teal-800 underline" to="/register/personnel" state={{ returnToAcademy: true, courseId }}>Créer un compte personnel</Link>
+              <Link className="self-center font-semibold text-brand-primary underline" to="/register/personnel" state={{ returnToAcademy: true, courseId }}>Créer un compte personnel</Link>
             </div>}
             {user && progress && !progress.enrolled && (
               <button className={button} disabled={busy} onClick={() => void update(() => api.post(`/academy/enroll${query}`))}>M’inscrire</button>
             )}
             {progress?.enrolled && (
-              <p role="status" className="font-semibold text-teal-800">{completed} leçon(s) terminée(s) sur {course.lessons.length}</p>
+              <p role="status" className="font-semibold text-brand-primary">{completed} leçon(s) terminée(s) sur {course.lessons.length}</p>
             )}
           </section>
         )}
@@ -141,8 +142,8 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
             <article key={lesson.id} className={card}>
               <h2 className="text-xl font-bold">{lesson.title}</h2>
               {lesson.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-              {lesson.resourceUrl && <a className="inline-block text-teal-800 underline" href={lesson.resourceUrl} target="_blank" rel="noreferrer">Ouvrir le support de la leçon</a>}
-              {done ? <p className="font-semibold text-teal-800">Leçon terminée</p> : (
+              {lesson.resourceUrl && <a className="inline-block text-brand-primary underline" href={lesson.resourceUrl} target="_blank" rel="noreferrer">Ouvrir le support de la leçon</a>}
+              {done ? <p className="font-semibold text-brand-primary">Leçon terminée</p> : (
                 <button className={button} disabled={busy} onClick={() => void update(() => api.put(`/academy/lessons/${lesson.id}${query}`))}>
                   Marquer comme terminée
                 </button>
@@ -177,6 +178,6 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
           </section>
         )}
       </div>
-    </main>
+    </main></div>
   );
 }

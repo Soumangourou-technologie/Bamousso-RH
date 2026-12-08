@@ -48,24 +48,28 @@ const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, re
       });
 
       // Blocage strict : Si l'entreprise est inactive, on refuse tout accès
-      // SAUF pour la route /auth/me qui permet au frontend de vérifier le statut.
-      if (!company || !company.isActive) {
-        const isAuthMe = req.path === '/me' || req.originalUrl.includes('/auth/me');
-        if (!isAuthMe) {
+      // Le statut et la déconnexion restent accessibles, sans ouvrir les données métier.
+      if (!company) {
+        return res.status(403).json({ message: "Entreprise non associée à ce compte." });
+      }
+      const sessionPath = req.originalUrl.split('?')[0].replace(/\/$/, '');
+      const isSessionEndpoint = sessionPath === '/api/auth/me' || sessionPath === '/api/auth/logout';
+      if (!company.isActive) {
+        if (!isSessionEndpoint) {
           return res.status(403).json({ message: "Compte en attente d'activation. Veuillez finaliser votre paiement." });
         }
       }
 
       // Vérification essai expiré
       const isTrialExpired = (company as any).trialEndsAt && new Date() > (company as any).trialEndsAt;
-      if (isTrialExpired && req.user.role !== "COMPANY_ADMIN") {
+      if (isTrialExpired && req.user.role !== "COMPANY_ADMIN" && !isSessionEndpoint) {
         return res.status(403).json({ 
           code: "TRIAL_EXPIRED",
           message: "La période d'essai de 7 jours est terminée. Veuillez contacter votre administrateur." 
         });
       }
 
-      if (company.isLocked) {
+      if (company.isLocked && !isSessionEndpoint) {
         return res.status(423).json({
           code: "COMPANY_LOCKED",
           message: "Accès suspendu : l'entreprise est verrouillée (abonnement / non-paiement).",
