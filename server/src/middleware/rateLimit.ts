@@ -32,3 +32,16 @@ export const strictLimiter = rateLimit({
   legacyHeaders: false,
   message: "Trop de requêtes sensibles effectuées, veuillez réessayer plus tard.",
 });
+
+/**
+ * Limiteur dédié à la connexion : 10 échecs par IP et par 15 minutes.
+ * Les connexions réussies ne sont pas comptées.
+ */
+export const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Trop de tentatives de connexion. Réessayez dans 15 minutes." },
+});

@@ -14,7 +14,7 @@ import {
 } from "../controllers/auth.controller.js";
 import { authenticateAccount } from "../middleware/auth.js";
 
-import { strictLimiter } from "../middleware/rateLimit.js";
+import { loginLimiter, strictLimiter } from "../middleware/rateLimit.js";
 
 const router = Router();
 
@@ -28,7 +28,7 @@ router.post("/register", strictLimiter, register);
 router.post("/register-company", strictLimiter, registerCompany);
 
 // Route pour la connexion
-router.post("/login", login);
+router.post("/login", loginLimiter, login);
 
 // Route pour la déconnexion
 router.post("/logout", authenticateAccount, logout);

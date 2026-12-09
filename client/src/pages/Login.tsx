@@ -36,9 +36,8 @@ const Login = () => {
         else navigate('/dashboard/employee');
       }
     } catch (err: any) {
-      const status = err.response?.status;
-      const message = err.response?.data?.message || 'Une erreur est survenue';
-      setError(status ? `${status} - ${message}` : message);
+      const message = err.response?.data?.message;
+      setError(typeof message === 'string' ? message : 'Connexion impossible. Vérifiez votre réseau et réessayez.');
     } finally {
       setLoading(false);
     }

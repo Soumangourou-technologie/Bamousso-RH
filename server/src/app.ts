@@ -71,23 +71,30 @@ const allowedOrigins = [
   'https://www.bamousso.com',
   'https://bamousso-client.vercel.app',
   'capacitor://localhost',
+  'https://localhost',
   'http://localhost',
   'http://localhost:5173',
   'http://localhost:5174',
   'http://localhost:3000'
 ].filter(Boolean) as string[];
 
+export const isAllowedOrigin = (origin: string | undefined, isProduction = process.env.NODE_ENV === 'production') =>
+  // Sans en-tête Origin : appli mobile native (CapacitorHttp), curl, serveur à serveur.
+  !origin || allowedOrigins.includes(origin) || !isProduction;
+
 app.use(cors({
-  origin: (origin, callback) => {
-    // Autoriser les requêtes sans origin (ex: mobile native, curl, server-to-server)
-    if (!origin || allowedOrigins.includes(origin) || process.env.NODE_ENV !== 'production') {
-      callback(null, true);
-    } else {
-      callback(null, true); // Fallback permissif en prod pour éviter toute page blanche CORS
-    }
-  },
+  // Toute autre origine est refusée : comme le cookie de session est en SameSite=None,
+  // l'accepter permettrait à un site tiers d'agir avec la session de l'utilisateur.
+  origin: (origin, callback) => callback(null, isAllowedOrigin(origin)),
   credentials: true
 }));
+
+// Anti-CSRF : CORS n'empêche pas l'exécution des requêtes « simples » (ex. formulaire multipart).
+// On refuse donc toute requête d'écriture venant d'une origine étrangère.
+app.use((req, res, next) => {
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || isAllowedOrigin(req.headers.origin)) return next();
+  res.status(403).json({ message: "Origine non autorisée.", code: "FORBIDDEN_ORIGIN" });
+});
 
 app.use(cookieParser());
 
