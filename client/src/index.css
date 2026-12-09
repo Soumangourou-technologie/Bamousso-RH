@@ -3,6 +3,24 @@
 @variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Shared neutral scale keeps legacy RH screens in the same visual family. */
+  --color-gray-50: #f7f4ed;
+  --color-gray-100: #eee9dd;
+  --color-gray-200: #e1e3d7;
+  --color-gray-300: #c9d0c0;
+  --color-gray-400: #a6b3a1;
+  --color-gray-500: #657462;
+  --color-gray-600: #4f624f;
+  --color-gray-700: #335244;
+  --color-gray-800: #20372e;
+  --color-gray-900: #172b24;
+  --color-gray-950: #10221b;
+  --color-orange-50: #fbf0e4;
+  --color-orange-100: #f5dfc8;
+  --color-orange-400: #e38b5c;
+  --color-orange-500: #ad4f2d;
+  --color-orange-600: #924024;
+
   /* Chromatic Colors */
   --color-brand-primary: var(--chromatic-brand-primary);
   --color-brand-accent: var(--chromatic-brand-accent);

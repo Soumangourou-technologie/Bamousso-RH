@@ -18,16 +18,10 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
  * Fournisseur du contexte de Thème.
  */
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Initialisation de l'état avec 'dark' par défaut (et migration du localStorage si nécessaire)
+  // Respecter le choix existant et utiliser le thème clair pour les nouvelles visites.
   const [theme, setTheme] = useState<Theme>(() => {
-    const hasInitializedV2 = localStorage.getItem('theme_v2_fix');
-    if (!hasInitializedV2) {
-      localStorage.setItem('theme_v2_fix', 'true');
-      localStorage.setItem('theme', 'dark');
-      return 'dark';
-    }
     const savedTheme = localStorage.getItem('theme');
-    return (savedTheme as Theme) || 'dark';
+    return savedTheme === 'dark' ? 'dark' : 'light';
   });
 
   // Met à jour la classe sur l'élément <html> et enregistre le choix
@@ -42,7 +36,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
    * Bascule entre le mode clair et le mode sombre.
    */
   const toggleTheme = () => {
-    console.log('Toggling theme from', theme);
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 

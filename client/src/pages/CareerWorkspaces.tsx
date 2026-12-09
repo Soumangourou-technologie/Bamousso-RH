@@ -2,15 +2,16 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { isAxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import ExperienceHeader from '../components/ExperienceHeader';
 import api, { API_URL } from '../utils/api';
 
 type Job = { id: string; title: string; location: string; description: string; email: string; published?: boolean; company: { name: string } };
 type Candidate = { userId: string; headline: string; city: string; user: { firstName: string; lastName: string; email: string } };
 type Profile = { headline: string; city: string; visible: boolean; hasCv: boolean };
-const box = 'space-y-4 rounded-xl border border-slate-200 bg-white p-5';
-const button = 'inline-block rounded-lg bg-teal-800 px-4 py-2 font-semibold text-white hover:bg-teal-900 disabled:opacity-50';
-const link = 'font-semibold text-teal-800 underline';
-const field = 'mt-1 block w-full rounded-lg border border-slate-400 bg-white p-2 text-slate-900';
+const box = 'space-y-4 rounded-xl border border-surface-border bg-surface-panel p-5';
+const button = 'inline-block rounded-lg bg-brand-900 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-50';
+const link = 'font-semibold text-brand-primary underline';
+const field = 'mt-1 block w-full rounded-lg border border-surface-border bg-surface-tonal p-2 text-text-primary';
 
 function errorMessage(error: unknown) {
   return isAxiosError(error) && typeof error.response?.data?.message === 'string'
@@ -19,20 +20,20 @@ function errorMessage(error: unknown) {
 
 function Frame({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   const { user, logout } = useAuth();
-  return <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900">
+  return <div className="bm-experience"><ExperienceHeader /><main className="min-h-screen bg-surface-base px-4 py-8 text-text-primary">
     <div className="mx-auto max-w-5xl space-y-5">
       <nav className="flex flex-wrap items-center gap-4" aria-label="Navigation de l’espace">
         <Link className={link} to="/">Accueil Bamousso</Link>
         {user && <Link className={link} to="/dashboard">Mon espace</Link>}
         {user && <button className={link} onClick={logout}>Se déconnecter</button>}
       </nav>
-      <header className="space-y-2 rounded-xl bg-teal-950 p-6 text-white">
+      <header className="space-y-2 rounded-xl bg-brand-900 p-6 text-white">
         <h1 className="text-3xl font-bold text-white">{title}</h1>
         {description && <p>{description}</p>}
       </header>
       {children}
     </div>
-  </main>;
+  </main></div>;
 }
 
 const companyLinks = [
@@ -61,12 +62,12 @@ export function CompanyWorkspace() {
   return <Frame title={company?.name ? `Espace entreprise · ${company.name}` : 'Espace entreprise'} description="Retrouvez les outils de gestion, de visibilité, de recrutement et de formation de votre entreprise.">
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {companyLinks.map(([name, description, path]) => <section className={box} key={path}>
-        <h2 className="text-xl font-bold text-slate-900"><Link className={link} to={path}>{name}</Link></h2><p>{description}</p>
+        <h2 className="text-xl font-bold text-text-primary"><Link className={link} to={path}>{name}</Link></h2><p>{description}</p>
         {path === '/annuaire-pro/cotations' && <Link className={link} to="/annuaire-pro/commandes">Voir les commandes</Link>}
       </section>)}
     </div>
     <section className={box}>
-      <h2 className="text-xl font-bold text-slate-900">Mettre en avant mon activité</h2>
+      <h2 className="text-xl font-bold text-text-primary">Mettre en avant mon activité</h2>
       <p>Ajoutez votre fiche publiée à la sélection de l’Annuaire Pro pendant sept jours. La sélection affiche jusqu’à six fiches actives.</p>
       <button className={button} disabled={busy} onClick={() => void feature()}>Activer la mise en avant</button>
       {notice && <p role="status">{notice}</p>}
@@ -134,7 +135,7 @@ export function PersonalWorkspace() {
       <Link className={button} to="/academie">Suivre une formation</Link>
     </div>
     <section className={box}>
-      <h2 className="text-xl font-bold text-slate-900">Mon profil candidat et mon CV</h2>
+      <h2 className="text-xl font-bold text-text-primary">Mon profil candidat et mon CV</h2>
       {error && <p role="alert" className="text-red-800">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {profile && <form className="space-y-3" onSubmit={save}>
@@ -200,7 +201,7 @@ export function JobsPage() {
   return <Frame title="Offres d’emploi" description="Découvrez les postes publiés par les entreprises sur Bamousso.">
     <PagedList<Job> path="/careers/jobs" search="Poste, entreprise ou ville" render={job => (
       <article className={box} key={job.id}>
-        <h2 className="text-xl font-bold text-slate-900">{job.title}</h2>
+        <h2 className="text-xl font-bold text-text-primary">{job.title}</h2>
         <p>{job.company.name} · {job.location}</p>
         <p className="whitespace-pre-wrap break-words">{job.description}</p>
         <a className={link} href={`mailto:${job.email}?subject=${encodeURIComponent(`Candidature – ${job.title}`)}`}>Candidater par e-mail</a>
@@ -233,7 +234,7 @@ export function RecruitmentWorkspace() {
     {error && <p role="alert" className="text-red-800">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     <form className={box} onSubmit={publish}>
-      <h2 className="text-xl font-bold text-slate-900">Publier une offre d’emploi</h2>
+      <h2 className="text-xl font-bold text-text-primary">Publier une offre d’emploi</h2>
       <label className="block">Poste<input className={field} name="title" maxLength={140} required /></label>
       <label className="block">Lieu<input className={field} name="location" maxLength={100} required /></label>
       <label className="block">Description<textarea className={field} name="description" maxLength={5000} required /></label>
@@ -241,7 +242,7 @@ export function RecruitmentWorkspace() {
       <button className={button} disabled={busy}>Publier</button>
     </form>
     <section className={box}>
-      <h2 className="text-xl font-bold text-slate-900">Mes offres</h2>
+      <h2 className="text-xl font-bold text-text-primary">Mes offres</h2>
       <PagedList<Job> key={revision} path="/careers/company/jobs" render={(job, reload) => (
         <div key={job.id} className="flex flex-wrap items-center justify-between gap-2 rounded border border-slate-200 p-3">
           <strong>{job.title}</strong>
@@ -254,11 +255,11 @@ export function RecruitmentWorkspace() {
       )} />
     </section>
     <section className={box}>
-      <h2 className="text-xl font-bold text-slate-900">Rechercher des candidats</h2>
+      <h2 className="text-xl font-bold text-text-primary">Rechercher des candidats</h2>
       <p>Seuls les profils dont le propriétaire a choisi de partager son CV apparaissent ici.</p>
       <PagedList<Candidate> path="/careers/company/candidates" search="Métier ou ville" render={candidate => (
         <article key={candidate.userId} className="space-y-2 rounded border border-slate-200 p-3">
-          <h3 className="font-bold text-slate-900">{candidate.user.firstName} {candidate.user.lastName}</h3>
+          <h3 className="font-bold text-text-primary">{candidate.user.firstName} {candidate.user.lastName}</h3>
           <p>{candidate.headline} · {candidate.city}</p>
           <div className="flex flex-wrap gap-3">
             <a className={link} href={`mailto:${candidate.user.email}`}>Contacter</a>

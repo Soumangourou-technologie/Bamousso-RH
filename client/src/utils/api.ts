@@ -43,10 +43,11 @@ api.interceptors.response.use(
       localStorage.removeItem('user');
       localStorage.removeItem('company');
       
-      const publicPaths = ['/', '/login', '/register', '/register/personnel', '/register/entreprise', '/emploi', '/payment', '/payment-success', '/payment-cancelled', '/forgot-password', '/reset-password', '/client-registration'];
+      const publicPaths = ['/', '/particulier', '/entreprise', '/academie', '/annuaire-pro', '/login', '/register', '/register/personnel', '/register/entreprise', '/emploi', '/payment', '/payment-success', '/payment-cancelled', '/forgot-password', '/reset-password', '/client-registration'];
       
       if (!publicPaths.includes(window.location.pathname)) {
-        window.location.assign('/login?expired=true');
+        const from = window.location.pathname + window.location.search + window.location.hash;
+        window.location.assign(`/login?expired=true&from=${encodeURIComponent(from)}`);
       }
     }
 

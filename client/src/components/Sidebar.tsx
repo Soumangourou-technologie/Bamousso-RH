@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import Brand from './Brand';
 import ConfirmationModal from './ConfirmationModal';
 
 interface SidebarProps {
@@ -108,7 +109,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
 
       {/* Sidebar principale */}
       <div className={`
-        w-64 bg-white dark:bg-[#1a0f0a] text-gray-900 dark:text-white h-screen fixed left-0 top-0 flex flex-col z-50 transition-all duration-300 ease-in-out border-r border-black/5 dark:border-white/5 shadow-2xl
+        w-64 bg-surface-base text-gray-900 dark:text-white h-screen fixed left-0 top-0 flex flex-col z-50 transition-all duration-300 ease-in-out border-r border-black/5 dark:border-white/5 shadow-2xl
         ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
       `}>
         <div className="p-6 border-b border-black/5 dark:border-white/5 flex flex-col gap-1">
@@ -129,6 +130,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
               <X className="w-6 h-6" />
             </button>
           </div>
+          <Brand compact />
           <p className="text-[10px] font-black text-brand-primary uppercase tracking-[0.2em] mt-2 opacity-80">{formatRole(user.role)}</p>
         </div>
 
