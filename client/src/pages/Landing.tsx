@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, GraduationCap, M
 import api from '../utils/api';
 import './Landing.css';
 import ExperienceHeader from '../components/ExperienceHeader';
+import WelcomeVideo from '../components/WelcomeVideo';
 
 const audiences = [
   {
@@ -63,16 +64,20 @@ export default function Landing() {
   }, []);
 
   const whatsapp = contacts.length ? contacts : [contactFallback];
+  const welcomeVideo = import.meta.env.VITE_WELCOME_VIDEO_URL || '/bamousso/bamousso-accueil.mp4';
   return (
     <div className="bmh">
       <a className="bmh-skip" href="#contenu">Aller au contenu</a>
       <ExperienceHeader />
 
       <main id="contenu">
+        {welcomeVideo && <WelcomeVideo src={welcomeVideo} />}
         <section className="bmh-shell bmh-hero" aria-labelledby="bmh-title">
+          {welcomeVideo ? <h2 id="bmh-title">Choisissez votre espace</h2> : <>
           <p className="bmh-kicker"><i /> L’héritage africain. L’élan de demain.</p>
           <h1 id="bmh-title">Les talents d’ici.<br className="bmh-desktop-break" /> Les ambitions de demain.</h1>
           <p className="bmh-hero-text">Bamousso, la mère des RH. Un même élan pour prendre soin de vos équipes, révéler vos talents et faire grandir votre activité.</p>
+          </>}
           <div className="bmh-audiences">
             {audiences.map(({ title, image, path, description, action }) => (
               <article className="bmh-audience" key={path}>
