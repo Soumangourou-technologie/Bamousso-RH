@@ -5,6 +5,7 @@ import api from '../utils/api';
 import './Landing.css';
 import ExperienceHeader from '../components/ExperienceHeader';
 import WelcomeVideo from '../components/WelcomeVideo';
+import WovenLoom from '../components/WovenLoom';
 
 const audiences = [
   {
@@ -114,6 +115,8 @@ export default function Landing() {
             ))}
           </ul>
         </section>
+
+        <WovenLoom />
 
         <section className="bmh-shell bmh-section bmh-resources" id="faq" aria-labelledby="bmh-faq-title">
           <div id="tutorials">
