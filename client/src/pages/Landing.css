@@ -90,3 +90,132 @@
 .bmh-hero { position:relative }.bmh-hero::before { content:'';position:absolute;top:0;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,#d4ad56 0 24px,transparent 24px 32px,#a94a22 32px 40px,transparent 40px 48px);opacity:.65 }
 .bmh h1 { letter-spacing:-.065em }.bmh-audiences { max-width:980px;gap:24px;margin-top:36px }.bmh-audience { border-radius:22px;transition:transform .2s }.bmh-audience:hover { transform:translateY(-3px) }.bmh-audience-photo { aspect-ratio:2.3 }.bmh-audience-content { padding:25px;gap:13px }.bmh-audience h2 { width:100%;font-size:26px }.bmh-audience h2 a { display:flex;align-items:center;justify-content:space-between }.bmh-audience h2 a svg { color:var(--orange) }.bmh-audience .bmh-button { border-radius:999px }.bmh-explore { max-width:980px;padding-block:15px 55px }.bmh-hero-text { max-width:64ch }
 @media(max-width:690px) { .bmh-audiences { gap:18px }.bmh-hero h1 { font-size:2.6rem }.bmh-audience-content { padding:22px } }
+
+/* ==========================================================================
+   Refonte visuelle « Pagne & Lumière » — couche ajoutée, l'existant est conservé.
+   Signatures : fil de pagne de progression, cartes à halo qui suit le doigt,
+   bordure « tissée » animée, ruban défilant, apparitions au défilement.
+   ========================================================================== */
+.bmh { --gold:#d4ad56; --gold-soft:#e9c878; --clay:#ad4f2d; --forest:#2f6b55; --ebony:#172b24; overflow-x:clip; }
+
+/* 1. Fil de pagne qui avance avec la lecture de la page */
+.bmh-progress { position:fixed; inset:0 0 auto; height:4px; z-index:50; pointer-events:none; transform-origin:left; transform:scaleX(0);
+  background:repeating-linear-gradient(90deg,var(--gold) 0 18px,var(--clay) 18px 24px,var(--gold) 24px 40px,var(--forest) 40px 46px); }
+@supports (animation-timeline: scroll()) {
+  .bmh-progress { animation:bmh-grow linear both; animation-timeline:scroll(root); }
+}
+@keyframes bmh-grow { to { transform:scaleX(1); } }
+
+/* 2. Section « Choisissez votre espace » : fond chaud avec motif losange discret */
+.bmh-hero { padding-top:clamp(56px,7vw,96px); isolation:isolate; }
+.bmh-hero::after { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.55;
+  background:
+    radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--gold) 18%, transparent), transparent 70%),
+    conic-gradient(from 45deg at 50% 50%, transparent 0 25%, color-mix(in srgb, var(--gold) 9%, transparent) 0 50%, transparent 0 75%, color-mix(in srgb, var(--gold) 9%, transparent) 0) 0 0/38px 38px;
+  -webkit-mask:linear-gradient(180deg,#000,transparent 75%); mask:linear-gradient(180deg,#000,transparent 75%); }
+.bmh-hero > h2#bmh-title { position:relative; display:inline-block; font-size:clamp(2rem,4.4vw,3.6rem); letter-spacing:-.05em; }
+.bmh-hero > h2#bmh-title::before { content:'Votre parcours commence ici'; display:block; margin-bottom:12px; color:var(--orange); font-size:11px; font-weight:850; letter-spacing:.2em; text-transform:uppercase; }
+.bmh-hero > h2#bmh-title::after { content:''; display:block; width:96px; height:6px; margin:16px auto 0; border-radius:9px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0 14px,var(--clay) 14px 20px,var(--forest) 20px 26px); }
+
+/* 3. Cartes Particulier / Entreprise : halo qui suit le pointeur + bordure tissée */
+.bmh-audience { position:relative; isolation:isolate; border:0; box-shadow:0 1px 0 var(--line), 0 24px 60px -36px rgba(23,43,36,.45);
+  transition:transform .45s cubic-bezier(.2,.7,.2,1), box-shadow .45s; }
+.bmh-audience::before { content:''; position:absolute; inset:0; z-index:2; pointer-events:none; border-radius:inherit; padding:1.5px;
+  background:conic-gradient(from var(--bmh-angle,0deg), var(--line) 0 70%, var(--gold) 78%, var(--clay) 86%, var(--forest) 94%, var(--line) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+.bmh-audience::after { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; border-radius:inherit; opacity:0; transition:opacity .35s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%), color-mix(in srgb, var(--gold) 22%, transparent), transparent 60%); }
+.bmh-audience:hover { transform:translateY(-8px) rotate(-.25deg); box-shadow:0 1px 0 var(--line), 0 40px 80px -40px rgba(23,43,36,.6); }
+.bmh-audience:nth-child(2):hover { transform:translateY(-8px) rotate(.25deg); }
+.bmh-audience:hover::after { opacity:1; }
+.bmh-audience:hover::before { animation:bmh-weave 2.4s linear infinite; }
+@property --bmh-angle { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+@keyframes bmh-weave { to { --bmh-angle:360deg; } }
+.bmh-audience-photo { transition:transform 1.2s cubic-bezier(.2,.7,.2,1), filter .6s; filter:saturate(.95); }
+.bmh-audience:hover .bmh-audience-photo { transform:scale(1.06); filter:saturate(1.1); }
+.bmh-audience > img, .bmh-audience-content { position:relative; z-index:0; }
+.bmh-audience-content { background:var(--chromatic-surface-panel); }
+.bmh-audience-index { position:absolute; top:14px; left:16px; z-index:3; display:grid; place-items:center; width:46px; height:46px; border-radius:50%;
+  background:rgba(23,43,36,.72); backdrop-filter:blur(8px); color:var(--gold-soft); font-size:13px; font-weight:850; letter-spacing:.06em;
+  border:1px solid rgba(233,200,120,.5); }
+.bmh-audience .bmh-button-primary { position:relative; overflow:hidden; transition:transform .25s, background .25s; }
+.bmh-audience .bmh-button-primary::after { content:''; position:absolute; inset:0; transform:translateX(-110%);
+  background:linear-gradient(100deg,transparent 30%,rgba(255,248,235,.28) 50%,transparent 70%); }
+.bmh-audience:hover .bmh-button-primary::after { transition:transform .9s; transform:translateX(110%); }
+.bmh-audience .bmh-button-primary svg { transition:transform .25s; }
+.bmh-audience .bmh-button-primary:hover svg { transform:translateX(4px); }
+
+/* 4. Ruban défilant entre les sections */
+.bmh-ribbon { position:relative; margin-block:clamp(16px,3vw,32px) clamp(28px,4vw,48px); padding-block:14px; overflow:hidden; transform:rotate(-1.2deg);
+  background:var(--ebony); color:#fff8eb; box-shadow:0 18px 40px -24px rgba(23,43,36,.6); }
+.bmh-ribbon::before, .bmh-ribbon::after { content:''; position:absolute; left:0; right:0; height:4px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0 18px,transparent 18px 24px,var(--clay) 24px 32px,transparent 32px 38px); }
+.bmh-ribbon::before { top:0; } .bmh-ribbon::after { bottom:0; }
+.bmh-ribbon > div { display:flex; width:max-content; animation:bmh-marquee 32s linear infinite; }
+.bmh-ribbon span { display:flex; }
+.bmh-ribbon b { display:inline-flex; align-items:center; gap:28px; padding-right:28px; font-size:clamp(1rem,2vw,1.35rem); font-weight:800; letter-spacing:-.02em; white-space:nowrap; }
+.bmh-ribbon b i { width:10px; height:10px; transform:rotate(45deg); background:var(--gold-soft); }
+.bmh-ribbon:hover > div { animation-play-state:paused; }
+@keyframes bmh-marquee { to { transform:translateX(-50%); } }
+
+/* 5. Raccourcis « Explorer » : pastilles qui se remplissent */
+.bmh-explore h2 { display:flex; align-items:center; gap:12px; color:var(--muted); text-transform:uppercase; font-size:12px; font-weight:850; letter-spacing:.18em; }
+.bmh-explore h2::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--line),transparent); }
+.bmh-shortcuts a { position:relative; overflow:hidden; isolation:isolate; min-height:58px; padding:10px 16px; border-radius:16px; background:var(--chromatic-surface-panel); transition:color .3s, border-color .3s, transform .3s; }
+.bmh-shortcuts a::before { content:''; position:absolute; inset:0; z-index:-1; background:var(--ebony); transform:translateY(101%); transition:transform .45s cubic-bezier(.2,.7,.2,1); }
+.bmh-shortcuts a:hover { color:#fff8eb; border-color:var(--ebony); transform:translateY(-2px); background:var(--chromatic-surface-panel); }
+.bmh-shortcuts a:hover::before { transform:none; }
+.bmh-shortcuts a > svg:first-child { display:grid; box-sizing:content-box; padding:7px; border-radius:10px; background:color-mix(in srgb, var(--gold) 22%, transparent); color:var(--clay); transition:background .3s, color .3s; }
+.bmh-shortcuts a:hover > svg:first-child { background:var(--gold-soft); color:var(--ebony); }
+.bmh-shortcuts a:hover svg:last-child { transform:translate(2px,-2px); }
+.bmh-shortcuts a svg:last-child { transition:transform .3s; }
+
+/* 6. Tutoriels et FAQ : lignes plus aérées, FAQ en accordéon animé */
+.bmh-resources { border-top:0; position:relative; }
+.bmh-resources::before { content:''; position:absolute; top:0; left:0; right:0; height:6px; opacity:.6;
+  background:repeating-linear-gradient(90deg,var(--gold) 0 24px,transparent 24px 32px,var(--clay) 32px 40px,transparent 40px 48px); }
+.bmh-resources li a { padding-inline:6px; border-radius:10px; transition:background .25s, padding .25s; }
+.bmh-resources li a:hover { background:var(--chromatic-surface-tonal); padding-inline:14px; }
+.bmh-resources li a > svg:first-child { color:var(--clay); }
+.bmh-resources summary { list-style:none; display:flex; justify-content:space-between; gap:16px; }
+.bmh-resources summary::-webkit-details-marker { display:none; }
+.bmh-resources summary::after { content:'+'; flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%;
+  border:1px solid var(--line); color:var(--clay); font-weight:700; transition:transform .3s, background .3s; }
+.bmh-resources details[open] summary::after { transform:rotate(45deg); background:var(--gold-soft); color:var(--ebony); border-color:transparent; }
+.bmh-resources details[open] p { animation:bmh-fade .4s both; }
+.bmh-resources details p { padding-left:0; }
+@keyframes bmh-fade { from { opacity:0; transform:translateY(-6px); } }
+
+/* 7. Bloc contact : nuit étoilée de losanges dorés */
+.bmh-contact { position:relative; overflow:hidden; isolation:isolate; border-radius:28px; padding:clamp(28px,5vw,56px);
+  background:radial-gradient(80% 120% at 100% 0%, #23624d, transparent 60%), var(--ebony); }
+.bmh-contact::before { content:''; position:absolute; inset:0; z-index:-1; opacity:.35;
+  background:conic-gradient(from 45deg at 50% 50%, transparent 0 25%, rgba(212,173,86,.25) 0 50%, transparent 0 75%, rgba(212,173,86,.25) 0) 0 0/28px 28px;
+  -webkit-mask:radial-gradient(70% 90% at 100% 0%, #000, transparent 70%); mask:radial-gradient(70% 90% at 100% 0%, #000, transparent 70%); }
+.bmh-contact h2 { color:#fff8eb; }
+.bmh-contact .bmh-button { border-radius:99px; padding-inline:22px; box-shadow:0 12px 30px -12px rgba(233,200,120,.6); transition:transform .25s; }
+.bmh-contact .bmh-button:hover { transform:translateY(-2px); background:var(--gold-soft); }
+
+/* 8. Pied de page avec lisière de pagne */
+.bmh-footer { position:relative; border-top:0; }
+.bmh-footer::before { content:''; display:block; height:6px;
+  background:repeating-linear-gradient(90deg,var(--gold) 0 22px,var(--ebony) 22px 26px,var(--clay) 26px 40px,var(--ebony) 40px 44px,var(--forest) 44px 58px,var(--ebony) 58px 62px); }
+
+/* 9. Apparition douce des sections au défilement (navigateurs compatibles) */
+@supports (animation-timeline: view()) {
+  .bmh-audience, .bmh-shortcuts li, .bmh-resources > div, .bmh-contact {
+    animation:bmh-reveal linear both; animation-timeline:view(); animation-range:entry 0% entry 60%; }
+}
+@keyframes bmh-reveal { from { opacity:0; transform:translateY(40px) scale(.98); } }
+
+@media (max-width:690px) {
+  .bmh-ribbon { transform:rotate(-2deg); }
+  .bmh-audience-index { width:40px; height:40px; font-size:12px; }
+  .bmh-contact { border-radius:22px; }
+}
+@media (hover:none) { .bmh-audience::after { display:none; } }
+@media (prefers-reduced-motion: reduce) {
+  .bmh *, .bmh *::before, .bmh *::after { animation:none !important; transition:none !important; }
+  .bmh-progress { display:none; }
+}
