@@ -8,6 +8,7 @@ import { logger } from '../utils/logger.js';
 import { sendSubscriptionConfirmation, sendAdminSubscriptionNotification, sendRegistrationWelcomeEmail } from '../utils/mailer.js';
 import { generateSubscriptionPDF } from '../utils/pdfGenerator.js';
 import { calculateTotalAmount, PlanType, BillingCycle } from '../shared/pricing.js';
+import { DEFAULT_FRONTEND_URL, frontendUrl } from '../utils/frontendUrl.js';
 
 /**
  * Traite un paiement réussi (crée l'entreprise & l'utilisateur pour une nouvelle inscription, 
@@ -251,8 +252,8 @@ export const initiatePayment = async (req: Request, res: Response) => {
       return res.status(500).json({ success: false, message: errorMsg });
     }
 
-    const rawFrontendUrl = process.env.FRONTEND_URL || 'https://bamoussorh.com';
-    const cleanFrontendUrl = rawFrontendUrl.replace(/\/+$/, '').replace(/^http:\/\/localhost:\d+$/, 'https://bamoussorh.com');
+    // Le prestataire de paiement refuse localhost : en local, on renvoie vers le site officiel.
+    const cleanFrontendUrl = frontendUrl().replace(/^http:\/\/localhost:\d+$/, DEFAULT_FRONTEND_URL);
 
     // Métadonnées d'inscription à transmettre à GeniusPay sans créer de compte en DB
     const metadata: any = {
