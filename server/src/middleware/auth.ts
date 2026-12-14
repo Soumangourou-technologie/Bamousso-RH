@@ -23,29 +23,44 @@ const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, re
       return res.status(500).json({ message: "Internal server error: Security configuration missing." });
     }
 
-    const decoded = jwt.verify(token, jwtSecret);
-    req.user = decoded as any;
+    let decoded: any;
+    try {
+      decoded = jwt.verify(token, jwtSecret);
+    } catch {
+      return res.status(401).json({ message: "Session invalide ou expirée." });
+    }
+    // Un jeton signé avec le même secret mais qui n'est pas un jeton de session (ex. inscription en attente)
+    if (typeof decoded?.id !== "string" || decoded.purpose) {
+      return res.status(401).json({ message: "Session invalide ou expirée." });
+    }
 
-    if (req.user?.role === "PERSONAL") {
-      if (!allowPersonal || req.user.companyId) return res.status(403).json({ message: "Cet espace est réservé aux comptes entreprise." });
-      const account = await prisma.user.findFirst({
-        where: { id: req.user.id, role: "PERSONAL", companyId: null, status: "ACTIVE" },
-        select: { id: true },
-      });
-      if (!account) return res.sendStatus(401);
+    // Le jeton ne suffit pas : on relit le compte pour prendre en compte une suspension,
+    // une déconnexion ou un changement de mot de passe survenus depuis son émission.
+    const account = await prisma.user.findUnique({
+      where: { id: decoded?.id },
+      select: {
+        role: true, companyId: true, status: true, tokenVersion: true,
+        company: { select: { isActive: true, isLocked: true, trialEndsAt: true } },
+      },
+    });
+    if (!account || account.status === "INACTIVE" || (decoded.tv ?? 0) !== account.tokenVersion) {
+      return res.status(401).json({ message: "Session invalide ou expirée." });
+    }
+    req.user = { ...decoded, role: account.role, companyId: account.companyId ?? undefined };
+
+    if (account.role === "PERSONAL") {
+      if (!allowPersonal || account.companyId) return res.status(403).json({ message: "Cet espace est réservé aux comptes entreprise." });
+      if (account.status !== "ACTIVE") return res.status(401).json({ message: "Session invalide ou expirée." });
       return next();
     }
 
     // Verrouillage entreprise (blocage total) : bypass SUPER_ADMIN
-    if (req.user?.role !== "SUPER_ADMIN") {
-      if (!req.user?.companyId) {
+    if (account.role !== "SUPER_ADMIN") {
+      if (!account.companyId) {
         return res.status(403).json({ message: "Entreprise non associée à ce compte." });
       }
 
-      const company = await prisma.company.findUnique({
-        where: { id: req.user.companyId },
-        select: { isActive: true, isLocked: true, trialEndsAt: true } as any,
-      });
+      const company = account.company;
 
       // Blocage strict : Si l'entreprise est inactive, on refuse tout accès
       // Le statut et la déconnexion restent accessibles, sans ouvrir les données métier.
@@ -61,7 +76,7 @@ const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, re
       }
 
       // Vérification essai expiré
-      const isTrialExpired = (company as any).trialEndsAt && new Date() > (company as any).trialEndsAt;
+      const isTrialExpired = company.trialEndsAt && new Date() > company.trialEndsAt;
       if (isTrialExpired && req.user.role !== "COMPANY_ADMIN" && !isSessionEndpoint) {
         return res.status(403).json({ 
           code: "TRIAL_EXPIRED",
@@ -79,11 +94,13 @@ const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, re
 
     next();
   } catch (error) {
-    res.status(400).json({ message: "Invalid token." });
+    // Les jetons invalides sont traités plus haut : ici, c'est une erreur serveur (base indisponible…).
+    console.error("[auth] Vérification de session impossible :", error);
+    res.status(503).json({ message: "Service momentanément indisponible. Réessayez." });
   }
 };
 
-export const authenticate = authenticateWith(false);
+export const authenticate =authenticateWith(false);
 export const authenticateAccount = authenticateWith(true);
 
 export const authorize = (roles: string[]) => {

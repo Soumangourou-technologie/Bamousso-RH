@@ -204,6 +204,8 @@ model User {
 
   passwordResetToken     String?
   passwordResetExpiresAt DateTime?
+  // Incrémenté à la déconnexion et au changement de mot de passe : invalide les jetons déjà émis
+  tokenVersion           Int       @default(0)
 
   // Relation avec l'entreprise
   companyId String?

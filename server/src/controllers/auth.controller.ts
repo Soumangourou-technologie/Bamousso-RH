@@ -11,22 +11,22 @@ import { sendPasswordResetEmail } from '../utils/mailer.js';
 import { sealRegistrationHash } from '../utils/registrationPassword.js';
 
 const registerSchema = z.object({
-  email: z.string().trim().email("Format d'email invalide").max(254),
+  email: z.string().trim().toLowerCase().email("Format d'email invalide").max(254),
   password: z.string().min(8).refine(value => Buffer.byteLength(value, "utf8") <= 72),
   firstName: z.string().trim().min(1).max(100),
   lastName: z.string().trim().min(1).max(100),
 });
 
 const loginSchema = z.object({
-  email: z.string().email("Format d'email invalide"),
-  password: z.string().min(1, "Le mot de passe est requis"),
+  email: z.string().trim().toLowerCase().email("Format d'email invalide"),
+  password: z.string().min(1, "Le mot de passe est requis").max(200),
 });
 
 const registerCompanySchema = z.object({
   companyName: z.string().min(2, "Le nom de l'entreprise est requis"),
-  email: z.string().email("Format d'email invalide"),
+  email: z.string().trim().toLowerCase().email("Format d'email invalide"),
   phone: z.string().min(8, "Numéro de téléphone invalide"),
-  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
   firstName: z.string().min(1, "Le prénom est requis"),
   lastName: z.string().min(1, "Le nom est requis"),
   plan: z.string().optional(),
@@ -35,18 +35,52 @@ const registerCompanySchema = z.object({
 });
 
 const forgotPasswordSchema = z.object({
-  email: z.string().email("Format d'email invalide"),
+  email: z.string().trim().toLowerCase().email("Format d'email invalide"),
 });
 
 const resetPasswordSchema = z.object({
   token: z.string().min(10, "Token invalide"),
-  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 });
+
+/**
+ * Recherche un compte par e-mail sans tenir compte des majuscules.
+ * Les nouveaux comptes sont enregistrés en minuscules ; les anciens peuvent en contenir.
+ */
+async function findUserByEmail<T extends Prisma.UserInclude>(email: string, include?: T) {
+  const exact = await prisma.user.findUnique({ where: { email }, include });
+  if (exact) return exact;
+  return prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, include });
+}
+
+const sessionCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
+});
+
+/** Émet le jeton de session (valable 1 jour) et le dépose en cookie. */
+function issueSession(
+  res: Response,
+  user: { id: string; role: string; companyId: string | null; tokenVersion: number; customRole?: { permissions: string[] } | null },
+) {
+  const jwtSecret = process.env.JWT_SECRET;
+  if (!jwtSecret) throw new Error("JWT_SECRET is not defined in environment variables");
+  const token = jwt.sign(
+    { id: user.id, role: user.role, companyId: user.companyId, permissions: user.customRole?.permissions || [], tv: user.tokenVersion },
+    jwtSecret,
+    { expiresIn: "1d" },
+  );
+  res.cookie('token', token, { ...sessionCookieOptions(), maxAge: 24 * 60 * 60 * 1000 });
+}
 
 export const register = catchAsync(async (req: Request, res: Response) => {
   const result = registerSchema.safeParse(req.body);
   if (!result.success) return res.status(400).json({ message: "Vérifiez le nom, l’adresse e-mail et le mot de passe (8 caractères minimum)." });
   const { email, password, firstName, lastName } = result.data;
+  if (await findUserByEmail(email)) {
+    return res.status(409).json({ message: "Cet e-mail est déjà utilisé. Connectez-vous à votre compte existant." });
+  }
   try {
     const user = await prisma.user.create({
       data: { email, firstName, lastName, password: await bcrypt.hash(password, 10), role: "PERSONAL" },
@@ -74,7 +108,7 @@ export const registerCompany = catchAsync(async (req: Request, res: Response) =>
     const { companyName, email, phone, password, firstName, lastName, plan, billingCycle, extraEmployees } = result.data;
 
     // Vérifier si l'utilisateur existe déjà
-    const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingUser = await findUserByEmail(email);
     if (existingUser) {
       return res.status(400).json({ message: "Cet email est déjà utilisé par un autre utilisateur" });
     }
@@ -143,10 +177,7 @@ export const registerCompany = catchAsync(async (req: Request, res: Response) =>
 
 export const forgotPassword = catchAsync(async (req: Request, res: Response) => {
   const { email } = forgotPasswordSchema.parse(req.body);
-  const user = await prisma.user.findUnique({
-    where: { email },
-    include: { customRole: true },
-  });
+  const user = await findUserByEmail(email);
   if (!user) {
     return res.json({ message: "Si le compte existe, un email de réinitialisation a été envoyé." });
   }
@@ -185,55 +216,41 @@ export const resetPassword = catchAsync(async (req: Request, res: Response) => {
       password: hashedPassword,
       passwordResetToken: null,
       passwordResetExpiresAt: null,
+      tokenVersion: { increment: 1 }, // ferme les sessions ouvertes avec l'ancien mot de passe
     },
   });
   res.json({ message: "Mot de passe mis à jour avec succès." });
 });
 
+// Empreinte bcrypt factice : la comparaison prend le même temps quand l'e-mail est inconnu
+const DUMMY_HASH = bcrypt.hashSync("compte-inexistant", 10);
+
 export const login = catchAsync(async (req: Request, res: Response, next: NextFunction) => {
-  const { email, password } = loginSchema.parse(req.body);
-  const user = await prisma.user.findUnique({
-    where: { email },
-    include: { company: true, customRole: true },
-  });
-  if (!user) {
+  const parsed = loginSchema.safeParse(req.body);
+  if (!parsed.success) {
     return res.status(400).json({ message: "Identifiants invalides" });
+  }
+  const { email, password } = parsed.data;
+  const user = await findUserByEmail(email, { company: true, customRole: true });
+  // Même réponse (et même coût bcrypt) que le compte existe ou non : pas de fuite d'information
+  const isMatch = await bcrypt.compare(password, user?.password ?? DUMMY_HASH);
+  if (!user || !isMatch) {
+    return res.status(400).json({ message: "Identifiants invalides" });
+  }
+  // Ces messages ne s'affichent qu'après vérification du mot de passe
+  if (user.status === "INACTIVE") {
+    return res.status(403).json({ message: "Ce compte a été désactivé. Contactez votre administrateur." });
   }
   if (user.company && !user.company.isActive && user.role !== 'SUPER_ADMIN') {
     return res.status(403).json({ 
       message: "Compte en attente d'activation. Veuillez finaliser votre paiement." 
     });
   }
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) {
-    return res.status(400).json({ message: "Identifiants invalides" });
-  }
-  const jwtSecret = process.env.JWT_SECRET;
-  if (!jwtSecret) {
-    throw new Error("JWT_SECRET is not defined in environment variables");
-  }
-  const token = jwt.sign(
-    { 
-      id: user.id, 
-      role: user.role, 
-      companyId: user.companyId, 
-      permissions: user.customRole?.permissions || [] 
-    },
-    jwtSecret,
-    { expiresIn: "1d" }
-  );
   await prisma.user.update({
     where: { id: user.id },
     data: { isOnline: true }
   });
-  const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
-    maxAge: 24 * 60 * 60 * 1000 // 1 jour
-  };
-
-  res.cookie('token', token, cookieOptions);
+  issueSession(res, user);
 
   const responseData = { 
     user: { 
@@ -279,28 +296,8 @@ export const getCurrentUser = catchAsync(async (req: any, res: Response) => {
     return res.status(404).json({ success: false, message: "Utilisateur introuvable" });
   }
 
-  // Refresh the JWT token with the latest user roles and permissions from DB
-  const jwtSecret = process.env.JWT_SECRET;
-  if (jwtSecret) {
-    const token = jwt.sign(
-      { 
-        id: user.id, 
-        role: user.role, 
-        companyId: user.companyId, 
-        permissions: user.customRole?.permissions || [] 
-      },
-      jwtSecret,
-      { expiresIn: "1d" }
-    );
-    
-    const cookieOptions = {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
-      maxAge: 24 * 60 * 60 * 1000 // 1 jour
-    };
-    res.cookie('token', token, cookieOptions);
-  }
+  // Rafraîchit le jeton avec le rôle et les permissions à jour
+  issueSession(res, user);
 
   res.json({
     success: true,
@@ -333,16 +330,13 @@ export const getCurrentUser = catchAsync(async (req: any, res: Response) => {
 });
 
 export const logout = catchAsync(async (req: any, res: Response) => {
-  res.clearCookie('token', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' as const : 'lax' as const,
-  });
+  res.clearCookie('token', sessionCookieOptions());
   
   if (req.user?.id) {
+    // Invalide le jeton côté serveur (il ne pourra plus être réutilisé, même copié)
     await prisma.user.update({
       where: { id: req.user.id },
-      data: { isOnline: false }
+      data: { isOnline: false, tokenVersion: { increment: 1 } }
     }).catch(() => {});
   }
   

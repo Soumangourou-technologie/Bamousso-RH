@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type PointerEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, BookOpen, BriefcaseBusiness, GraduationCap, MessageCircle, Store } from 'lucide-react';
 import api from '../utils/api';
 import './Landing.css';
 import ExperienceHeader from '../components/ExperienceHeader';
 import WelcomeVideo from '../components/WelcomeVideo';
+import WovenLoom from '../components/WovenLoom';
 
 const audiences = [
   {
@@ -51,6 +52,14 @@ const questions = [
 ];
 
 const contactFallback = '2250706045256';
+const ribbon = ['Emploi', 'Formation', 'Gestion RH', 'Annuaire Pro', 'Recrutement', 'Côte d’Ivoire'];
+
+// Halo lumineux qui suit le pointeur sur les cartes (simple variable CSS, sans re-rendu React).
+const followPointer = (event: PointerEvent<HTMLElement>) => {
+  const box = event.currentTarget.getBoundingClientRect();
+  event.currentTarget.style.setProperty('--mx', `${event.clientX - box.left}px`);
+  event.currentTarget.style.setProperty('--my', `${event.clientY - box.top}px`);
+};
 
 export default function Landing() {
   const [contacts, setContacts] = useState<string[]>([]);
@@ -67,6 +76,7 @@ export default function Landing() {
   const welcomeVideo = import.meta.env.VITE_WELCOME_VIDEO_URL || '/bamousso/bamousso-accueil.mp4';
   return (
     <div className="bmh">
+      <div className="bmh-progress" aria-hidden="true" />
       <a className="bmh-skip" href="#contenu">Aller au contenu</a>
       <ExperienceHeader />
 
@@ -79,8 +89,9 @@ export default function Landing() {
           <p className="bmh-hero-text">Bamousso, la mère des RH. Un même élan pour prendre soin de vos équipes, révéler vos talents et faire grandir votre activité.</p>
           </>}
           <div className="bmh-audiences">
-            {audiences.map(({ title, image, path, description, action }) => (
-              <article className="bmh-audience" key={path}>
+            {audiences.map(({ title, image, path, description, action }, index) => (
+              <article className="bmh-audience" key={path} onPointerMove={followPointer}>
+                <span className="bmh-audience-index" aria-hidden="true">0{index + 1}</span>
                 <img className="bmh-audience-photo" src={image} alt="" width={960} height={640} decoding="async" />
                 <div className="bmh-audience-content">
                   <h2><Link to={path}>{title}<ArrowUpRight size={22} aria-hidden="true" /></Link></h2>
@@ -92,6 +103,10 @@ export default function Landing() {
           </div>
         </section>
 
+        <div className="bmh-ribbon" aria-hidden="true"><div>
+          {[0, 1].map(copy => <span key={copy}>{ribbon.map(word => <b key={word}>{word}<i /></b>)}</span>)}
+        </div></div>
+
         <section className="bmh-shell bmh-explore" id="features" aria-labelledby="bmh-explore-title">
           <h2 id="bmh-explore-title">Explorer Bamousso</h2>
           <ul className="bmh-shortcuts">
@@ -100,6 +115,8 @@ export default function Landing() {
             ))}
           </ul>
         </section>
+
+        <WovenLoom />
 
         <section className="bmh-shell bmh-section bmh-resources" id="faq" aria-labelledby="bmh-faq-title">
           <div id="tutorials">

@@ -48,10 +48,14 @@ export default function WelcomeVideo({ src }: { src: string }) {
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onError={() => { setFailed(true); setPlaying(false); }} />}
     <div className="bm-welcome-shade" />
+    <div className="bm-welcome-grain" aria-hidden="true" />
     <div className="bm-shell bm-welcome-content">
+      <p className="bm-welcome-eyebrow" aria-hidden="true"><i />Côte d’Ivoire · Plateforme RH</p>
       <h1 id="welcome-title">Bienvenue sur Bamousso<span>La mère des RH.</span></h1>
       <p className="bm-welcome-copy">Emploi, formation et gestion d’entreprise.</p>
+      <a className="bm-welcome-cue" href="#bmh-title"><span>Choisir mon espace</span><i aria-hidden="true" /></a>
     </div>
+    <div className="bm-welcome-selvage" aria-hidden="true" />
     {!failed && <div className="bm-welcome-controls" aria-label="Commandes de la vidéo d’accueil">
       <button type="button" onClick={toggleSound} aria-label={muted ? 'Activer le son' : 'Couper le son'} aria-pressed={!muted}>
         {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}<span>{muted ? 'Activer le son' : 'Couper le son'}</span>

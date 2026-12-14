@@ -1,22 +1,60 @@
-.bm-welcome { position:relative; isolation:isolate; overflow:hidden; background:#172b24; color:#fff8eb; aspect-ratio:1248 / 704; max-height:76svh; }
-.bm-welcome-poster,.bm-welcome-film,.bm-welcome-shade { position:absolute; inset:0; width:100%; height:100%; }
+/* Vidéo d'accueil — pleine largeur, pleine hauteur d'écran sous le menu (≈ 96 px), recadrée (cover). */
+.bm-welcome { position:relative; isolation:isolate; overflow:hidden; background:#172b24; color:#fff8eb; width:100%; height:calc(100svh - 96px); min-height:440px; }
+.bm-welcome-poster,.bm-welcome-film,.bm-welcome-shade,.bm-welcome-grain { position:absolute; inset:0; width:100%; height:100%; }
 .bm-welcome-poster,.bm-welcome-film { object-fit:cover; object-position:center; }
-.bm-welcome-poster { z-index:-3; }.bm-welcome-film { z-index:-2; }
-.bm-welcome-shade { z-index:-1; background:linear-gradient(0deg,rgba(9,26,19,.9),rgba(9,26,19,.15) 38%,transparent 60%); }
-.bm-welcome-content { position:absolute; inset:auto 0 0; padding-block:28px; padding-right:250px; }
-.bm-welcome h1 { color:#fff8eb; font-size:clamp(1.5rem,3vw,2.5rem); line-height:1.12; letter-spacing:-.035em; }
-.bm-welcome h1 span { display:block; color:#e9c878; }
-.bm-welcome-copy { font-size:1rem; line-height:1.5; color:#fff8eb; margin-top:10px; }
-.bm-welcome-controls { position:absolute; right:max(24px,calc((100vw - 1200px)/2)); bottom:28px; display:flex; gap:9px; }
-.bm-welcome-controls button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-width:44px; min-height:44px; padding:10px 15px; color:#fff8eb; background:rgba(9,26,19,.88); border:1px solid rgba(255,248,235,.65); border-radius:99px; font-size:14px; font-weight:650; cursor:pointer; }
+.bm-welcome-poster { z-index:-4; }.bm-welcome-film { z-index:-3; }
+.bm-welcome-shade { z-index:-2; background:
+  radial-gradient(120% 80% at 0% 100%,rgba(9,26,19,.92),transparent 62%),
+  linear-gradient(0deg,rgba(9,26,19,.78),rgba(9,26,19,.08) 45%,transparent 70%); }
+/* Grain de pellicule très léger : donne de la matière à l'image */
+.bm-welcome-grain { z-index:-1; opacity:.18; mix-blend-mode:overlay; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.bm-welcome-content { position:absolute; inset:auto 0 0; padding-block:28px 64px; padding-right:250px; }
+.bm-welcome-eyebrow { display:inline-flex; align-items:center; gap:10px; margin-bottom:14px; padding:7px 14px 7px 10px; border:1px solid rgba(233,200,120,.45); border-radius:99px; background:rgba(9,26,19,.45); backdrop-filter:blur(8px); color:#f3dca0; font-size:11px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; animation:bmw-rise .9s .15s both cubic-bezier(.2,.7,.2,1); }
+.bm-welcome-eyebrow i { width:8px; height:8px; border-radius:50%; background:#e9c878; box-shadow:0 0 0 4px rgba(233,200,120,.22); animation:bmw-pulse 2.4s infinite; }
+.bm-welcome h1 { color:#fff8eb; font-size:clamp(2rem,4.6vw,4.4rem); line-height:1.02; letter-spacing:-.045em; font-weight:850; text-shadow:0 4px 30px rgba(0,0,0,.35); animation:bmw-rise .9s .3s both cubic-bezier(.2,.7,.2,1); }
+.bm-welcome h1 span { position:relative; display:block; width:fit-content; color:#e9c878; }
+/* Le fil doré qui se dessine sous « La mère des RH. » */
+.bm-welcome h1 span::after { content:''; position:absolute; left:0; right:0; bottom:-.08em; height:.09em; border-radius:9px;
+  background:repeating-linear-gradient(90deg,#e9c878 0 14px,#ad4f2d 14px 20px,#e9c878 20px 34px,#2f6b55 34px 40px);
+  transform-origin:left; animation:bmw-thread 1.4s 1s both cubic-bezier(.65,0,.35,1); }
+.bm-welcome-copy { font-size:clamp(1rem,1.4vw,1.2rem); line-height:1.5; color:#fff8eb; margin-top:18px; opacity:.92; animation:bmw-rise .9s .45s both cubic-bezier(.2,.7,.2,1); }
+.bm-welcome-cue { display:inline-flex; align-items:center; gap:12px; margin-top:24px; padding:12px 14px 12px 20px; border-radius:99px; background:#e9c878; color:#172b24; font-weight:800; font-size:14px; box-shadow:0 10px 30px rgba(233,200,120,.28); transition:transform .25s, box-shadow .25s; animation:bmw-rise .9s .6s both cubic-bezier(.2,.7,.2,1); }
+.bm-welcome-cue:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(233,200,120,.4); }
+.bm-welcome-cue i { position:relative; width:26px; height:26px; border-radius:50%; background:#172b24; }
+.bm-welcome-cue i::after { content:''; position:absolute; left:50%; top:45%; width:7px; height:7px; border-right:2px solid #e9c878; border-bottom:2px solid #e9c878; transform:translate(-50%,-50%) rotate(45deg); animation:bmw-bob 1.8s infinite; }
+
+/* Lisière de pagne qui défile lentement au bas de la vidéo */
+.bm-welcome-selvage { position:absolute; left:0; right:0; bottom:0; height:12px; z-index:1;
+  background:
+    repeating-linear-gradient(90deg,#e9c878 0 22px,#172b24 22px 26px,#ad4f2d 26px 40px,#172b24 40px 44px,#2f6b55 44px 58px,#172b24 58px 62px) 0 0/124px 6px repeat-x,
+    repeating-linear-gradient(90deg,#172b24 0 6px,#e9c878 6px 12px) 0 6px/12px 6px repeat-x;
+  animation:bmw-weave 18s linear infinite; }
+
+.bm-welcome-controls { position:absolute; right:max(24px,calc((100vw - 1200px)/2)); bottom:40px; display:flex; gap:9px; z-index:2; }
+.bm-welcome-controls button { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-width:44px; min-height:44px; padding:10px 15px; color:#fff8eb; background:rgba(9,26,19,.6); backdrop-filter:blur(10px); border:1px solid rgba(255,248,235,.45); border-radius:99px; font-size:14px; font-weight:650; cursor:pointer; transition:background .2s, border-color .2s; }
+.bm-welcome-controls button:hover { background:rgba(9,26,19,.85); border-color:#e9c878; }
 .bm-welcome :focus-visible { outline:3px solid #e9c878; outline-offset:4px; }
+
+@keyframes bmw-rise { from { opacity:0; transform:translateY(22px); } to { opacity:1; transform:none; } }
+@keyframes bmw-thread { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+@keyframes bmw-pulse { 50% { box-shadow:0 0 0 8px rgba(233,200,120,0); } }
+@keyframes bmw-bob { 50% { transform:translate(-50%,-20%) rotate(45deg); } }
+@keyframes bmw-weave { to { background-position:-1240px 0, -120px 6px; } }
+
 @media(max-width:640px) {
- .bm-welcome { aspect-ratio:auto; max-height:none; padding-bottom:156px; }
+ .bm-welcome { height:auto; min-height:0; padding-bottom:30px; }
  .bm-welcome-poster { position:relative; display:block; }
  .bm-welcome-film,.bm-welcome-poster { height:auto; aspect-ratio:1248 / 704; object-fit:contain; }
- .bm-welcome-shade { display:none; }
- .bm-welcome-content { bottom:66px; padding:14px 0 0; }
- .bm-welcome h1 { font-size:1.5rem; }.bm-welcome h1 span { display:inline; margin-left:.3em; }
- .bm-welcome-copy { margin-top:6px; }
- .bm-welcome-controls { left:16px; right:auto; bottom:14px; }
+ .bm-welcome-shade,.bm-welcome-grain { display:none; }
+ .bm-welcome-content { position:relative; inset:auto; padding:20px 0 0; }
+ .bm-welcome-eyebrow { margin-bottom:10px; font-size:10px; }
+ .bm-welcome h1 { font-size:1.6rem; }.bm-welcome h1 span { display:inline-block; margin-left:.3em; }
+ .bm-welcome-copy { margin-top:8px; }
+ .bm-welcome-cue { margin-top:14px; }
+ .bm-welcome-controls { position:relative; inset:auto; width:calc(100% - 32px); margin:14px auto 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .bm-welcome *, .bm-welcome *::before, .bm-welcome *::after, .bm-welcome-selvage { animation:none !important; transition:none !important; }
 }

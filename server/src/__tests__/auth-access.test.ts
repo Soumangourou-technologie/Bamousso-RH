@@ -2,9 +2,10 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import type { Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
+// Le middleware relit le compte (et son entreprise) en une seule requête user.findUnique
 const findCompany = jest.fn<() => Promise<unknown>>();
 const findAccount = jest.fn<() => Promise<unknown>>();
-jest.unstable_mockModule('../utils/prisma.js', () => ({ default: { company: { findUnique: findCompany }, user: { findFirst: findAccount } } }));
+jest.unstable_mockModule('../utils/prisma.js', () => ({ default: { company: { findUnique: findCompany }, user: { findUnique: findAccount } } }));
 const { authenticate, authenticateAccount } = await import('../middleware/auth.js');
 const testSecret = 'local-test-secret-not-for-production';
 const previousSecret = process.env.JWT_SECRET;
@@ -12,8 +13,9 @@ afterEach(() => { jest.clearAllMocks(); if (previousSecret === undefined) delete
 
 async function request(path: string, company: unknown, personal = false, allowPersonal = false) {
   process.env.JWT_SECRET = testSecret;
-  findCompany.mockResolvedValue(company);
-  findAccount.mockResolvedValue({ id: 'candidate' });
+  findAccount.mockResolvedValue(personal
+    ? { role: 'PERSONAL', companyId: null, status: 'ACTIVE', tokenVersion: 0, company: null }
+    : { role: 'COMPANY_ADMIN', companyId: 'company', status: 'ACTIVE', tokenVersion: 0, company });
   const token = jwt.sign(personal ? { id: 'candidate', role: 'PERSONAL' } : { id: 'admin', role: 'COMPANY_ADMIN', companyId: 'company' }, testSecret);
   const req = { cookies: { token }, path: path.replace('/api/auth', ''), originalUrl: path, header: () => undefined };
   const json = jest.fn();

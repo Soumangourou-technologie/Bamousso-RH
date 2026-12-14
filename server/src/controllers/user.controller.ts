@@ -324,10 +324,11 @@ export const updateUserPassword = async (req: AuthRequest, res: Response) => {
     const hashedPassword = await bcrypt.hash(password, 10); 
     await prisma.user.update({ 
       where: { id: id as string }, 
-      data: { password: hashedPassword }, 
-    }); 
+      // Les sessions ouvertes avec l'ancien mot de passe sont fermées
+      data: { password: hashedPassword, tokenVersion: { increment: 1 } },
+    });
 
-    res.json({ message: "Mot de passe mis à jour" }); 
+    res.json({ message: "Mot de passe mis à jour" });
   } catch (error: any) { 
     res.status(500).json({ message: "Erreur mise à jour mot de passe", error: error.message }); 
   } 
