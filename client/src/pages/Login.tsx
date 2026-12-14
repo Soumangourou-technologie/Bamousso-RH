@@ -1,24 +1,49 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
-import { Eye, EyeOff, Lock, Mail, ArrowRight } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Eye, EyeOff, Lock, Mail, ArrowRight, BriefcaseBusiness, GraduationCap, Users } from 'lucide-react';
 import Brand from '../components/Brand';
 import ExperienceHeader from '../components/ExperienceHeader';
 import { loginDestination } from '../utils/navigation';
+import KoraStrings, { type KoraHandle } from '../components/KoraStrings';
+import './Login.css';
+
+const greetings = ['Bon retour', 'Akwaba', 'I ni ce', 'Welcome back'];
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Login = () => {
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<{ email: string; password: string }>();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+  const [greeting, setGreeting] = useState(0);
+  const kora = useRef<KoraHandle>(null);
+  const film = useRef<HTMLVideoElement>(null);
 
-  const onSubmit = async (data: any) => {
+  // « Le fil de connexion » : le fil doré se tisse au fur et à mesure que le formulaire se remplit.
+  const email = watch('email') ?? '';
+  const password = watch('password') ?? '';
+  const emailDone = emailPattern.test(email.trim());
+  const progress = loading ? 1 : (emailDone ? 0.45 : Math.min(email.length, 12) / 12 * 0.3) + Math.min(password.length, 8) / 8 * 0.45;
+  const ready = emailDone && password.length > 0;
+
+  // Quand tout est prêt, toutes les cordes sonnent en cascade.
+  useEffect(() => { if (ready) kora.current?.strum(); }, [ready]);
+
+  // Le mot d'accueil change de langue : français, baoulé, dioula, anglais.
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { film.current?.pause(); return; }
+    const timer = window.setInterval(() => setGreeting(g => (g + 1) % greetings.length), 3200);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const onSubmit = async (data: { email: string; password: string }) => {
     setLoading(true);
     setError('');
     try {
@@ -42,102 +67,101 @@ const Login = () => {
     }
   };
 
+  const watchCaps = (event: KeyboardEvent<HTMLInputElement>) => setCapsLock(event.getModifierState?.('CapsLock') ?? false);
+  const pluck = (event: KeyboardEvent<HTMLInputElement>) => { if (event.key.length === 1 || event.key === 'Backspace') kora.current?.pluck(); };
+
+  // La carte s'incline légèrement vers le pointeur.
+  const tilt = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty('--rx', `${((event.clientY - box.top) / box.height - .5) * -5}deg`);
+    event.currentTarget.style.setProperty('--ry', `${((event.clientX - box.left) / box.width - .5) * 6}deg`);
+    event.currentTarget.style.setProperty('--gx', `${((event.clientX - box.left) / box.width) * 100}%`);
+    event.currentTarget.style.setProperty('--gy', `${((event.clientY - box.top) / box.height) * 100}%`);
+  };
+  const untilt = (event: PointerEvent<HTMLDivElement>) => { event.currentTarget.style.setProperty('--rx', '0deg'); event.currentTarget.style.setProperty('--ry', '0deg'); };
+
   return (
-    <div className="bm-experience"><ExperienceHeader /><div className="bm-auth-body min-h-screen flex items-center justify-center bg-surface-base px-4 relative overflow-hidden">
-      {/* Premium Background elements */}
-      <div className="absolute top-0 left-0 w-full h-full bg-[url('/bg-pattern.jpg')] opacity-[0.03] dark:opacity-5 pointer-events-none" />
-      <div className="absolute -top-40 -right-40 w-96 h-96 bg-brand-primary/20 blur-[120px] rounded-full pointer-events-none" />
-      <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-brand-accent/10 blur-[100px] rounded-full pointer-events-none" />
-
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="glass-card p-10 rounded-[3rem] w-full max-w-md border-black/10 dark:border-white/10 shadow-2xl relative z-10"
-      >
-        <div className="text-center mb-10">
-          <div className="flex justify-center mb-8"><Brand /></div>
-          <h2 className="text-4xl font-black text-gray-900 dark:text-white tracking-tight mb-2">Connexion à Bamousso</h2>
-          <p className="text-gray-500 dark:text-gray-400 font-medium">Accédez à votre espace personnel ou entreprise.</p>
-        </div>
-        
-        {location.state?.personalCreated === true && <p role="status" className="mb-4 text-sm">Compte personnel créé. Connectez-vous pour continuer.</p>}
-        {error && (
-          <motion.div 
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            role="alert"
-            className="bg-red-500/10 border border-red-500/20 text-red-800 dark:text-red-300 px-6 py-4 rounded-2xl mb-8 text-sm font-bold flex items-center gap-3"
-          >
-            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-            {error}
-          </motion.div>
-        )}
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          <div className="space-y-2">
-            <label htmlFor="login-email" className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] ml-2">Adresse e-mail</label>
-            <div className="relative">
-              <Mail className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-              <input
-                id="login-email" autoComplete="email" {...register('email', { required: 'Email requis' })}
-                type="email"
-                placeholder="nom@exemple.com"
-                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl pl-14 pr-6 py-5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-600 focus:outline-none focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/20 transition-all font-bold"
-              />
-            </div>
-            {errors.email && <span className="text-red-500 text-xs font-bold ml-2">{errors.email.message as string}</span>}
+    <div className="bm-experience"><ExperienceHeader />
+      <main className="bml">
+        <section className="bml-visual" aria-hidden="true">
+          <img className="bml-photo" src="/bamousso/bamousso-accueil.webp" alt="" width={1248} height={704} />
+          <video ref={film} className="bml-photo bml-film" src="/bamousso/bamousso-accueil.mp4" poster="/bamousso/bamousso-accueil.webp"
+            autoPlay muted loop playsInline preload="metadata" />
+          <div className="bml-veil" />
+          <KoraStrings ref={kora} />
+          <div className="bml-visual-content">
+            <p className="bml-eyebrow"><i />La mère des RH</p>
+            <p className="bml-quote"><b className="bml-greet" key={greeting}>{greetings[greeting].split('').map((c, i) => <em key={i} style={{ animationDelay: `${i * 35}ms` }}>{c === ' ' ? '\u00a0' : c}</em>)}</b><span>parmi nous.</span></p>
+            <p className="bml-sub">Chaque connexion reprend le fil là où vous l’avez laissé. <small>Passez la souris sur les cordes.</small></p>
+            <ul className="bml-chips">
+              <li><BriefcaseBusiness size={15} />Emploi</li>
+              <li><GraduationCap size={15} />Formation</li>
+              <li><Users size={15} />Gestion RH</li>
+            </ul>
           </div>
+          <div className="bml-selvage" />
+        </section>
 
-          <div className="space-y-2">
-            <label htmlFor="login-password" className="text-xs font-black text-gray-500 uppercase tracking-[0.2em] ml-2">Mot de passe</label>
-            <div className="relative">
-              <Lock className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
-              <input
-                id="login-password" autoComplete="current-password" {...register('password', { required: 'Mot de passe requis' })}
-                type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-2xl pl-14 pr-14 py-5 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-600 focus:outline-none focus:border-brand-primary/50 focus:ring-1 focus:ring-brand-primary/20 transition-all font-bold"
-              />
-              <button
-                type="button"
-                aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white transition-colors"
-              >
-                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+        <section className="bml-panel">
+          <div className={`bml-card${error ? ' is-error' : ''}${ready ? ' is-ready' : ''}`} onPointerMove={tilt} onPointerLeave={untilt}>
+            <svg className="bml-thread" viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true">
+              <path className="bml-thread-track" d="M12 0 C 22 50, 2 100, 12 150 S 22 250, 12 300 S 2 370, 12 400" pathLength={1} />
+              <path className="bml-thread-fill" d="M12 0 C 22 50, 2 100, 12 150 S 22 250, 12 300 S 2 370, 12 400" pathLength={1}
+                style={{ strokeDashoffset: 1 - Math.min(1, progress) }} />
+            </svg>
+
+            <header className="bml-head">
+              <div className="bml-brand"><Brand /></div>
+              <h1>Connexion à Bamousso</h1>
+              <p>Accédez à votre espace personnel ou entreprise.</p>
+            </header>
+
+            {location.state?.personalCreated === true && <p role="status" className="bml-status">Compte personnel créé. Connectez-vous pour continuer.</p>}
+            {error && <div role="alert" className="bml-alert"><i />{error}</div>}
+
+            <form onSubmit={handleSubmit(onSubmit)} className="bml-form" noValidate>
+              <div className={`bml-field${emailDone ? ' is-done' : ''}`}>
+                <label htmlFor="login-email">Adresse e-mail</label>
+                <div className="bml-input">
+                  <Mail aria-hidden="true" />
+                  <input id="login-email" autoComplete="email" type="email" placeholder="nom@exemple.com"
+                    onKeyDown={pluck} {...register('email', { required: 'Email requis' })} />
+                  <span className="bml-knot" aria-hidden="true" />
+                </div>
+                {errors.email && <span className="bml-error">{errors.email.message}</span>}
+              </div>
+
+              <div className={`bml-field${password.length > 0 ? ' is-done' : ''}`}>
+                <div className="bml-label-row">
+                  <label htmlFor="login-password">Mot de passe</label>
+                  <Link to="/forgot-password" className="bml-forgot">Oublié ?</Link>
+                </div>
+                <div className="bml-input">
+                  <Lock aria-hidden="true" />
+                  <input id="login-password" autoComplete="current-password" type={showPassword ? 'text' : 'password'} placeholder="••••••••"
+                    onKeyUp={watchCaps} onKeyDown={event => { watchCaps(event); pluck(event); }}
+                    {...register('password', { required: 'Mot de passe requis' })} />
+                  <button type="button" className="bml-eye" aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                    onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </button>
+                </div>
+                {capsLock && <span className="bml-hint" role="status">Majuscules activées</span>}
+                {errors.password && <span className="bml-error">{errors.password.message}</span>}
+              </div>
+
+              <button type="submit" disabled={loading} className="bml-submit">
+                {loading ? <span className="bml-spinner" aria-label="Connexion en cours" /> : <>Se connecter <ArrowRight aria-hidden="true" /></>}
               </button>
-            </div>
-            {errors.password && <span className="text-red-500 text-xs font-bold ml-2">{errors.password.message as string}</span>}
-            <div className="flex justify-end pr-2">
-              <Link to="/forgot-password" className="text-xs font-black text-brand-primary uppercase tracking-widest hover:text-brand-accent transition-colors">
-                Oublié ?
-              </Link>
-            </div>
+            </form>
+
+            <p className="bml-foot">
+              Pas encore de compte ? <Link to="/register">Choisir mon type de compte</Link>
+            </p>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-brand-primary hover:bg-brand-primary/90 text-white py-5 rounded-2xl font-black shadow-xl shadow-brand-primary/20 transition-all active:scale-95 flex items-center justify-center gap-3 premium-glow uppercase tracking-widest text-xs mt-4"
-          >
-            {loading ? (
-              <div className="w-6 h-6 border-4 border-white/20 border-t-white rounded-full animate-spin" />
-            ) : (
-              <>Se connecter <ArrowRight className="w-5 h-5" /></>
-            )}
-          </button>
-        </form>
-
-        <div className="mt-10 text-center">
-          <p className="text-gray-500 font-bold text-sm">
-            Pas encore de compte ?{' '}
-            <Link to="/register" className="text-brand-primary hover:text-brand-accent transition-colors">
-              Choisir mon type de compte
-            </Link>
-          </p>
-        </div>
-      </motion.div>
-    </div></div>
+        </section>
+      </main>
+    </div>
   );
 };
 

@@ -1,0 +1,164 @@
+/* Page de connexion « Le seuil » — visuel Bamousso à gauche, formulaire au fil doré à droite. */
+.bml { --gold:#d4ad56; --gold-soft:#e9c878; --clay:#ad4f2d; --forest:#2f6b55; --ebony:#172b24;
+  display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); min-height:calc(100svh - 95px); background:var(--chromatic-surface-base); }
+
+/* ---------- Visuel ---------- */
+.bml-visual { position:relative; overflow:hidden; isolation:isolate; background:var(--ebony); color:#fff8eb; }
+.bml-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:62% center; z-index:-3;
+  animation:bml-drift 28s ease-in-out infinite alternate; }
+.bml-veil { position:absolute; inset:0; z-index:-2;
+  background:
+    radial-gradient(120% 90% at 0% 100%, rgba(9,26,19,.95), transparent 60%),
+    linear-gradient(180deg, rgba(9,26,19,.25), rgba(9,26,19,.55) 55%, rgba(9,26,19,.92)); }
+.bml-veil::after { content:''; position:absolute; inset:0; opacity:.16; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.bml-visual-content { position:absolute; left:clamp(28px,5vw,72px); right:clamp(28px,5vw,72px); bottom:clamp(48px,8vh,96px); }
+.bml-eyebrow { display:inline-flex; align-items:center; gap:10px; padding:7px 14px 7px 10px; border:1px solid rgba(233,200,120,.45); border-radius:99px;
+  background:rgba(9,26,19,.45); backdrop-filter:blur(8px); color:#f3dca0; font-size:11px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; }
+.bml-eyebrow i { width:8px; height:8px; border-radius:50%; background:var(--gold-soft); box-shadow:0 0 0 4px rgba(233,200,120,.22); }
+.bml-quote { margin-top:18px; font-size:clamp(2.4rem,4.6vw,4.4rem); font-weight:850; line-height:1; letter-spacing:-.05em; color:#fff8eb;
+  animation:bml-rise .9s .2s both cubic-bezier(.2,.7,.2,1); }
+.bml-quote span { position:relative; display:block; width:fit-content; color:var(--gold-soft); }
+.bml-quote span::after { content:''; position:absolute; left:0; right:0; bottom:-.08em; height:.09em; border-radius:9px; transform-origin:left;
+  background:repeating-linear-gradient(90deg,var(--gold-soft) 0 14px,var(--clay) 14px 20px,var(--gold-soft) 20px 34px,var(--forest) 34px 40px);
+  animation:bml-thread 1.4s .9s both cubic-bezier(.65,0,.35,1); }
+.bml-sub { margin-top:18px; max-width:34ch; color:#e7e2d4; font-size:1.05rem; line-height:1.55; animation:bml-rise .9s .35s both cubic-bezier(.2,.7,.2,1); }
+.bml-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:22px; animation:bml-rise .9s .5s both cubic-bezier(.2,.7,.2,1); }
+.bml-chips li { display:inline-flex; align-items:center; gap:7px; padding:8px 13px; border-radius:99px; background:rgba(255,248,235,.1);
+  border:1px solid rgba(255,248,235,.22); backdrop-filter:blur(6px); font-size:13px; font-weight:700; }
+.bml-chips svg { color:var(--gold-soft); }
+.bml-selvage { position:absolute; left:0; right:0; bottom:0; height:12px;
+  background:
+    repeating-linear-gradient(90deg,#e9c878 0 22px,#172b24 22px 26px,#ad4f2d 26px 40px,#172b24 40px 44px,#2f6b55 44px 58px,#172b24 58px 62px) 0 0/124px 6px repeat-x,
+    repeating-linear-gradient(90deg,#172b24 0 6px,#e9c878 6px 12px) 0 6px/12px 6px repeat-x;
+  animation:bml-weave 18s linear infinite; }
+
+/* ---------- Panneau du formulaire ---------- */
+.bml-panel { position:relative; display:grid; place-items:center; padding:clamp(28px,5vw,64px) clamp(16px,4vw,56px); isolation:isolate; }
+.bml-panel::before { content:''; position:absolute; inset:0; z-index:-1; opacity:.5; pointer-events:none;
+  background:
+    radial-gradient(60% 50% at 80% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%),
+    conic-gradient(from 45deg at 50% 50%, transparent 0 25%, color-mix(in srgb, var(--gold) 8%, transparent) 0 50%, transparent 0 75%, color-mix(in srgb, var(--gold) 8%, transparent) 0) 0 0/36px 36px;
+  -webkit-mask:linear-gradient(180deg,#000,transparent 80%); mask:linear-gradient(180deg,#000,transparent 80%); }
+.bml-card { position:relative; width:min(460px,100%); padding:clamp(28px,4vw,44px) clamp(24px,4vw,44px) clamp(28px,4vw,40px) clamp(40px,5vw,60px);
+  border-radius:28px; background:var(--chromatic-surface-panel); color:var(--chromatic-text-primary);
+  box-shadow:0 1px 0 var(--chromatic-surface-border), 0 40px 90px -50px rgba(23,43,36,.55); animation:bml-rise .7s both cubic-bezier(.2,.7,.2,1); }
+.bml-card::before { content:''; position:absolute; inset:0; border-radius:inherit; padding:1.5px; pointer-events:none;
+  background:linear-gradient(160deg, color-mix(in srgb, var(--gold) 60%, transparent), var(--chromatic-surface-border) 35%, var(--chromatic-surface-border) 70%, color-mix(in srgb, var(--clay) 45%, transparent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude; }
+
+/* Le fil de connexion */
+.bml-thread { position:absolute; left:clamp(12px,2vw,20px); top:36px; bottom:36px; width:16px; height:calc(100% - 72px); overflow:visible; }
+.bml-thread path { fill:none; stroke-linecap:round; }
+.bml-thread-track { stroke:var(--chromatic-surface-border); stroke-width:2; stroke-dasharray:.012 .012; }
+.bml-thread-fill { stroke:var(--gold); stroke-width:3.5; stroke-dasharray:1; transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.2,1), stroke .3s;
+  filter:drop-shadow(0 0 4px color-mix(in srgb, var(--gold) 55%, transparent)); }
+.bml-card.is-ready .bml-thread-fill { stroke:var(--gold-soft); }
+.bml-card.is-error .bml-thread-fill { stroke:var(--clay); animation:bml-shake .45s; }
+
+.bml-head { margin-bottom:26px; }
+.bml-brand { margin-bottom:22px; }
+.bml-head h1 { font-size:clamp(1.9rem,3vw,2.4rem); font-weight:850; letter-spacing:-.045em; line-height:1.05; }
+.bml-head p { margin-top:8px; color:var(--chromatic-text-secondary); font-weight:550; }
+
+.bml-status { margin-bottom:16px; padding:12px 14px; border-radius:14px; background:color-mix(in srgb, var(--forest) 14%, transparent); font-size:14px; font-weight:650; }
+.bml-alert { display:flex; align-items:center; gap:10px; margin-bottom:18px; padding:13px 16px; border-radius:14px; font-size:14px; font-weight:700;
+  color:#8f2d14; background:rgba(173,79,45,.1); border:1px solid rgba(173,79,45,.28); animation:bml-shake .45s; }
+.dark .bml-alert { color:#f5b49a; }
+.bml-alert i { width:8px; height:8px; flex:none; border-radius:50%; background:var(--clay); }
+
+.bml-form { display:grid; gap:20px; }
+.bml-field label { display:block; margin-bottom:8px; color:var(--chromatic-text-secondary); font-size:11px; font-weight:850; letter-spacing:.18em; text-transform:uppercase; }
+.bml-label-row { display:flex; align-items:baseline; justify-content:space-between; }
+.bml-forgot { color:var(--chromatic-brand-primary); font-size:12px; font-weight:800; }
+.bml-forgot:hover { text-decoration:underline; text-underline-offset:3px; }
+.bml-input { position:relative; display:flex; align-items:center; border-radius:16px; background:var(--chromatic-surface-tonal);
+  border:1.5px solid transparent; transition:border-color .25s, background .25s, box-shadow .25s; }
+.bml-input:focus-within { border-color:var(--gold); background:var(--chromatic-surface-panel); box-shadow:0 0 0 5px color-mix(in srgb, var(--gold) 18%, transparent); }
+.bml-input > svg { position:absolute; left:18px; width:19px; height:19px; color:var(--chromatic-text-tertiary); transition:color .25s; }
+.bml-input:focus-within > svg, .bml-field.is-done .bml-input > svg { color:var(--clay); }
+.bml-input input { width:100%; min-height:58px; padding:0 52px; border:0; outline:0; background:transparent; color:inherit; font-weight:650; font-size:15px; }
+.bml-input input::placeholder { color:var(--chromatic-text-tertiary); font-weight:500; }
+.bml-knot { position:absolute; right:18px; width:10px; height:10px; transform:rotate(45deg) scale(0); background:var(--gold); transition:transform .35s cubic-bezier(.3,1.6,.5,1); }
+.bml-field.is-done .bml-knot { transform:rotate(45deg) scale(1); }
+.bml-eye { position:absolute; right:10px; display:grid; place-items:center; width:40px; height:40px; border-radius:12px; color:var(--chromatic-text-tertiary); cursor:pointer; }
+.bml-eye:hover { color:var(--chromatic-text-primary); background:color-mix(in srgb, var(--gold) 14%, transparent); }
+.bml-eye svg { width:19px; height:19px; }
+.bml-hint { display:inline-block; margin-top:8px; padding:3px 9px; border-radius:99px; background:color-mix(in srgb, var(--gold) 22%, transparent); font-size:12px; font-weight:750; }
+.bml-error { display:block; margin-top:7px; color:var(--clay); font-size:12px; font-weight:750; }
+
+.bml-submit { position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; gap:10px; min-height:58px; margin-top:6px;
+  border-radius:16px; background:var(--ebony); color:#fff8eb; font-weight:850; font-size:15px; letter-spacing:.01em; cursor:pointer;
+  box-shadow:0 18px 36px -18px rgba(23,43,36,.7); transition:transform .2s, box-shadow .3s, background .3s; }
+.dark .bml-submit { background:var(--gold-soft); color:var(--ebony); }
+.bml-submit::before { content:''; position:absolute; left:0; right:0; bottom:0; height:4px; transform:scaleX(0); transform-origin:left; transition:transform .5s;
+  background:repeating-linear-gradient(90deg,var(--gold-soft) 0 14px,var(--clay) 14px 20px,var(--forest) 20px 26px); }
+.bml-card.is-ready .bml-submit::before { transform:scaleX(1); }
+.bml-submit::after { content:''; position:absolute; inset:0; transform:translateX(-110%); background:linear-gradient(100deg,transparent 30%,rgba(255,248,235,.22) 50%,transparent 70%); }
+.bml-submit:hover::after { transition:transform .9s; transform:translateX(110%); }
+.bml-submit:hover { transform:translateY(-2px); box-shadow:0 24px 44px -18px rgba(23,43,36,.8); }
+.bml-submit:active { transform:translateY(0) scale(.99); }
+.bml-submit:disabled { cursor:progress; opacity:.85; }
+.bml-submit svg { width:18px; height:18px; transition:transform .25s; }
+.bml-submit:hover svg { transform:translateX(4px); }
+.bml-spinner { width:22px; height:22px; border-radius:50%; border:3px solid rgba(255,248,235,.25); border-top-color:var(--gold-soft); animation:bml-spin .8s linear infinite; }
+
+.bml-foot { margin-top:26px; padding-top:20px; border-top:1px dashed var(--chromatic-surface-border); color:var(--chromatic-text-secondary); font-size:14px; font-weight:600; text-align:center; }
+.bml-foot a { color:var(--chromatic-brand-primary); font-weight:800; }
+.bml-foot a:hover { text-decoration:underline; text-underline-offset:3px; }
+.bml :focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+
+@keyframes bml-rise { from { opacity:0; transform:translateY(20px); } }
+@keyframes bml-thread { from { transform:scaleX(0); } }
+@keyframes bml-drift { from { transform:scale(1.04) translate(0,0); } to { transform:scale(1.12) translate(-2%,-1%); } }
+@keyframes bml-weave { to { background-position:-1240px 0, -120px 6px; } }
+@keyframes bml-spin { to { transform:rotate(360deg); } }
+@keyframes bml-shake { 20%,60% { transform:translateX(-5px); } 40%,80% { transform:translateX(5px); } }
+
+/* ---------- Tablette et mobile ---------- */
+@media (max-width:900px) {
+  .bml { grid-template-columns:1fr; min-height:0; }
+  .bml-visual { height:330px; }
+  .bml-visual-content { bottom:66px; }
+  .bml-selvage { bottom:auto; top:0; }
+  .bml-quote { font-size:2.4rem; }
+  .bml-sub { display:none; }
+  .bml-panel { margin-top:-40px; padding-top:0; }
+  .bml-panel::before { display:none; }
+}
+@media (max-width:480px) {
+  .bml-visual { height:290px; }
+  .bml-quote { font-size:2rem; }
+  .bml-chips li { padding:6px 10px; font-size:12px; }
+  .bml-card { padding:26px 20px 26px 38px; border-radius:22px; }
+  .bml-thread { left:10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bml *, .bml *::before, .bml *::after { animation:none !important; transition:none !important; }
+}
+
+/* ---------- Vidéo, cordes de kora, accueil multilingue, carte vivante ---------- */
+.bml-film { z-index:-3; animation:bml-drift 28s ease-in-out infinite alternate; }
+.bml-kora { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+.bml-visual { cursor:crosshair; }
+.bml-visual-content { pointer-events:none; }
+.bml-sub small { display:block; margin-top:6px; color:var(--gold-soft); font-size:.8rem; font-weight:700; letter-spacing:.04em; opacity:.85; }
+.bml-greet { display:block; font-weight:inherit; }
+.bml-greet em { display:inline-block; font-style:normal; animation:bml-letter .6s both cubic-bezier(.2,.9,.25,1.2); }
+@keyframes bml-letter { from { opacity:0; transform:translateY(.5em) rotate(8deg); filter:blur(6px); } }
+
+.bml-panel { perspective:1400px; }
+.bml-card { transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .5s cubic-bezier(.2,.7,.2,1); transform-style:preserve-3d; }
+.bml-card::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:0; transition:opacity .4s;
+  background:radial-gradient(420px circle at var(--gx,50%) var(--gy,0%), color-mix(in srgb, var(--gold) 14%, transparent), transparent 60%); }
+.bml-card:hover::after { opacity:1; }
+
+/* Aurore lente derrière la carte */
+.bml-panel::after { content:''; position:absolute; z-index:-2; width:70%; aspect-ratio:1; border-radius:50%; filter:blur(70px); opacity:.35; pointer-events:none;
+  background:conic-gradient(from 0deg, var(--gold), var(--clay), var(--forest), var(--gold)); animation:bml-aurora 22s linear infinite; }
+@keyframes bml-aurora { to { transform:rotate(360deg); } }
+.bml-card.is-ready { animation:bml-ready .7s cubic-bezier(.2,.7,.2,1); }
+@keyframes bml-ready { 40% { box-shadow:0 0 0 6px color-mix(in srgb, var(--gold) 35%, transparent), 0 40px 90px -50px rgba(23,43,36,.55); } }
+
+@media (max-width:900px) { .bml-panel::after { display:none; } .bml-card { transform:none; } }
+@media (prefers-reduced-motion: reduce) { .bml-card { transform:none !important; } }
