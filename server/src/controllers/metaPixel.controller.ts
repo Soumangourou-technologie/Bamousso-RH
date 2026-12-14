@@ -152,7 +152,7 @@ export const trackEvent = async (req: Request, res: Response) => {
               event_name: eventName,
               event_time: Math.floor(Date.now() / 1000),
               action_source: 'website',
-              event_source_url: url || 'https://bamoussorh.com',
+              event_source_url: url || 'https://bamousso.com',
               user_data: {
                 client_ip_address: clientIp,
                 client_user_agent: userAgent,
@@ -315,7 +315,7 @@ export const sendTestEvent = async (req: Request, res: Response) => {
           event_name: eventName,
           event_time: Math.floor(Date.now() / 1000),
           action_source: 'website',
-          event_source_url: 'https://bamoussorh.com/super-admin/pixel-test',
+          event_source_url: 'https://bamousso.com/super-admin/pixel-test',
           user_data: {
             client_ip_address: req.socket.remoteAddress || '127.0.0.1',
             client_user_agent: req.headers['user-agent'] || 'Bamousso-SuperAdmin-Tester',
@@ -347,7 +347,7 @@ export const sendTestEvent = async (req: Request, res: Response) => {
       data: {
         eventName: `TEST_${eventName}`,
         eventSource: 'SERVER_CAPI',
-        url: 'https://bamoussorh.com/super-admin/pixel-test',
+        url: 'https://bamousso.com/super-admin/pixel-test',
         customData: { testCode: testEventCodeToUse } as any,
         status: isSuccess ? 'TEST' : 'FAILED',
         capiResponse: (metaResult || { note: 'Aucun Token CAPI configuré, test enregistré en local' }) as any,

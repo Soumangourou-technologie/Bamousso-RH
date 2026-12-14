@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma.js';
 import { Resend } from 'resend';
+import { frontendUrl } from '../utils/frontendUrl.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_key_to_prevent_crash');
 
@@ -49,7 +50,7 @@ export const checkSubscriptions = async (req: Request, res: Response) => {
                 <p>Votre abonnement Bamousso pour l'entreprise <strong>${company.name}</strong> arrive à son terme dans <strong>${daysLeft} jours</strong>.</p>
                 <p>Pour éviter toute interruption de service, veuillez renouveler votre abonnement dès que possible.</p>
                 <div style="margin: 20px 0;">
-                  <a href="${process.env.FRONTEND_URL}/register" style="background-color: #ff5722; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Renouveler maintenant</a>
+                  <a href="${frontendUrl()}/register" style="background-color: #ff5722; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Renouveler maintenant</a>
                 </div>
                 <p style="font-size: 12px; color: #666;">Si vous avez déjà effectué le règlement, ignorez cet email.</p>
               </div>

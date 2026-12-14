@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
 import { logger } from './logger.js';
 import { Buffer } from 'node:buffer';
+import { frontendUrl } from './frontendUrl.js';
 
 const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_key_to_prevent_crash');
 
@@ -27,7 +28,7 @@ export const sendSubscriptionConfirmation = async (
           <p>Le montant de <strong>${amount.toLocaleString()} FCFA</strong> a été réglé avec succès.</p>
           <p>Vous trouverez votre facture en pièce jointe de cet email.</p>
           <div style="margin: 30px 0;">
-            <a href="${process.env.FRONTEND_URL}/dashboard" style="background-color: #ff5722; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Accéder à mon tableau de bord</a>
+            <a href="${frontendUrl()}/dashboard" style="background-color: #ff5722; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Accéder à mon tableau de bord</a>
           </div>
           <p>L'équipe Bamousso RH</p>
         </div>
@@ -88,8 +89,8 @@ export const sendAdminSubscriptionNotification = async (
  */
 export const sendPasswordResetEmail = async (email: string, name: string, token: string) => {
   try {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-    const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
+    const siteUrl = frontendUrl();
+    const resetUrl = `${siteUrl}/reset-password?token=${token}`;
     
     await resend.emails.send({
       from: 'Bamousso RH <securite@bamousso.com>',
@@ -135,7 +136,7 @@ export const sendRegistrationWelcomeEmail = async (
   plan: string
 ) => {
   try {
-    const frontendUrl = process.env.FRONTEND_URL || 'https://www.bamousso.com';
+    const siteUrl = frontendUrl();
     
     await resend.emails.send({
       from: 'Bamousso RH <bienvenue@bamousso.com>',
@@ -161,7 +162,7 @@ export const sendRegistrationWelcomeEmail = async (
           <p style="font-size: 13px; color: #666; line-height: 1.5;">Utilisez le mot de passe choisi lors de l’inscription. Si vous l’avez oublié, utilisez « Mot de passe oublié » depuis la page de connexion.</p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${frontendUrl}/login" style="background-color: #ff5722; color: white; padding: 14px 32px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(255,87,34,0.3); display: inline-block;">Accéder à mon espace client</a>
+            <a href="${siteUrl}/login" style="background-color: #ff5722; color: white; padding: 14px 32px; border-radius: 12px; text-decoration: none; font-weight: 800; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(255,87,34,0.3); display: inline-block;">Accéder à mon espace client</a>
           </div>
           
           <div style="border-top: 1px solid #eee; margin-top: 30px; padding-top: 20px; font-size: 12px; color: #888; text-align: center;">
@@ -182,7 +183,7 @@ export const sendRegistrationWelcomeEmail = async (
  */
 export const sendOfflineWelcomeEmail = async (email: string, name: string, companyName: string, plan: string, defaultPassword: string) => {
   try {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const siteUrl = frontendUrl();
     
     await resend.emails.send({
       from: 'Bamousso RH <bienvenue@bamousso.com>',
@@ -201,7 +202,7 @@ export const sendOfflineWelcomeEmail = async (email: string, name: string, compa
           <p style="color: #d9534f; font-weight: bold;">Nous vous conseillons fortement de modifier ce mot de passe dès votre première connexion pour des raisons de sécurité.</p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${frontendUrl}/login" style="background-color: #f7a600; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Se connecter</a>
+            <a href="${siteUrl}/login" style="background-color: #f7a600; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Se connecter</a>
           </div>
           <p>L'équipe Bamousso RH</p>
         </div>
@@ -218,7 +219,7 @@ export const sendOfflineWelcomeEmail = async (email: string, name: string, compa
  */
 export const sendEmployeeWelcomeEmail = async (email: string, firstName: string, lastName: string, companyName: string, defaultPassword: string, employerName: string) => {
   try {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const siteUrl = frontendUrl();
     
     await resend.emails.send({
       from: 'Bamousso RH <bienvenue@bamousso.com>',
@@ -237,7 +238,7 @@ export const sendEmployeeWelcomeEmail = async (email: string, firstName: string,
           <p style="color: #d9534f; font-weight: bold;">Nous vous conseillons fortement de modifier ce mot de passe dès votre première connexion pour des raisons de sécurité.</p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${frontendUrl}/login" style="background-color: #f7a600; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Se connecter à mon espace</a>
+            <a href="${siteUrl}/login" style="background-color: #f7a600; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Se connecter à mon espace</a>
           </div>
           <p>L'équipe Bamousso RH</p>
         </div>
@@ -254,7 +255,7 @@ export const sendEmployeeWelcomeEmail = async (email: string, firstName: string,
  */
 export const sendPayslipEmail = async (email: string, firstName: string, lastName: string, month: number, year: number, netSalary: number, companyName: string) => {
   try {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const siteUrl = frontendUrl();
     
     // Convert month to French name
     const months = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
@@ -276,7 +277,7 @@ export const sendPayslipEmail = async (email: string, firstName: string, lastNam
           <p>Vous pouvez consulter et télécharger votre fiche de paie détaillée directement depuis votre espace personnel sécurisé.</p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${frontendUrl}/login" style="background-color: #f7a600; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Accéder à mon espace</a>
+            <a href="${siteUrl}/login" style="background-color: #f7a600; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold;">Accéder à mon espace</a>
           </div>
           <p>L'équipe Bamousso RH</p>
         </div>
@@ -300,7 +301,7 @@ export const sendBroadcastEmail = async (
   attachmentName?: string | null
 ) => {
   try {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+    const siteUrl = frontendUrl();
     
     // Convert newlines in messageContent to HTML linebreaks
     const formattedMessage = messageContent.replace(/\n/g, '<br/>');
@@ -327,7 +328,7 @@ export const sendBroadcastEmail = async (
         ` : ''}
         
         <div style="text-align: center; margin: 30px 0;">
-          <a href="${frontendUrl}/login" style="background-color: #111827; color: white; padding: 14px 28px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 14px; display: inline-block;">Accéder à Bamousso RH</a>
+          <a href="${siteUrl}/login" style="background-color: #111827; color: white; padding: 14px 28px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 14px; display: inline-block;">Accéder à Bamousso RH</a>
         </div>
         
         <div style="border-top: 1px solid #f3f4f6; margin-top: 30px; padding-top: 20px; font-size: 12px; color: #9ca3af; text-align: center;">
