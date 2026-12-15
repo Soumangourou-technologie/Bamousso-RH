@@ -95,7 +95,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
     user.permissions?.includes('manage_accounting');
 
   const isSuperAdmin = user.role === 'SUPER_ADMIN';
-  const plan = company?.plan || 'FITINI';
+
 
   return (
     <>
@@ -207,7 +207,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                 Tâches
               </Link>
 
-              {(plan === 'LOUBA' || plan === 'KORO') && (
+              {/* Socle RH inclus dans toutes les formules */ (
                 <>
                   <Link to="/messaging" className={`flex items-center gap-3 p-3.5 rounded-2xl transition-all duration-300 font-bold text-sm ${location.pathname === '/messaging' ? 'bg-brand-primary text-white shadow-lg shadow-brand-primary/20 scale-[1.02]' : 'hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}>
                     <MessageCircle className="w-5 h-5" />
@@ -228,7 +228,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                 <SidebarBadge count={badgeCounts.suggestions} />
               </Link>
 
-              {(plan === 'LOUBA' || plan === 'KORO') && (
+              {/* Socle RH inclus dans toutes les formules */ (
                 <>
                   {canManageHr && (
                     <>
