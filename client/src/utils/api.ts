@@ -43,9 +43,12 @@ api.interceptors.response.use(
       localStorage.removeItem('user');
       localStorage.removeItem('company');
       
-      const publicPaths = ['/', '/particulier', '/entreprise', '/academie', '/annuaire-pro', '/login', '/register', '/register/personnel', '/register/entreprise', '/emploi', '/payment', '/payment-success', '/payment-cancelled', '/forgot-password', '/reset-password', '/client-registration'];
-      
-      if (!publicPaths.includes(window.location.pathname)) {
+      const publicPaths = ['/', '/particulier', '/entreprise', '/academie', '/annuaire-pro', '/login', '/register', '/register/personnel', '/register/entreprise', '/emploi', '/payment', '/payment-success', '/payment-cancelled', '/forgot-password', '/reset-password', '/client-registration', '/fonctionnalites'];
+      const { pathname } = window.location;
+      // La vérification d'un certificat est publique (/certificat et /certificat/:code)
+      const isPublic = publicPaths.includes(pathname) || pathname === '/certificat' || pathname.startsWith('/certificat/');
+
+      if (!isPublic) {
         const from = window.location.pathname + window.location.search + window.location.hash;
         window.location.assign(`/login?expired=true&from=${encodeURIComponent(from)}`);
       }
