@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 import Brand from '../components/Brand';
 import ExperienceHeader from '../components/ExperienceHeader';
 import { PricingToggle } from '../components/PricingToggle';
-import { BillingCycle, PlanType, PRICING_PLANS, calculateTotalAmount } from '@shared/pricing';
+import { BillingCycle, PlanType, PRICING_PLANS, calculateTotalAmount, planForEmployeeCount } from '@shared/pricing';
 import { trackMetaEvent } from '../utils/metaPixel';
 
 
@@ -27,7 +27,18 @@ const Register = () => {
   const [selectedPlan, setSelectedPlan] = useState<PlanType>(location.state?.selectedPlanId || 'FITINI');
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(location.state?.billingCycle || 'MONTHLY');
   const [extraEmployees, setExtraEmployees] = useState(0);
+  const [employeeCount, setEmployeeCount] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  // Le forfait suit l'effectif saisi ; le client peut toujours en choisir un autre ensuite.
+  const handleEmployeeCountChange = (value: string) => {
+    setEmployeeCount(value);
+    const count = parseInt(value, 10);
+    if (count > 0) {
+      setSelectedPlan(planForEmployeeCount(count));
+      setExtraEmployees(0);
+    }
+  };
 
   const onSubmit = async (data: any) => {
     setIsLoading(true);
@@ -95,6 +106,22 @@ const Register = () => {
             
             <PricingToggle billingCycle={billingCycle} onChange={setBillingCycle} />
 
+            <div className="mb-6">
+              <label htmlFor="company-employeeCount" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
+                Combien d'employés avez-vous ?
+              </label>
+              <input
+                id="company-employeeCount"
+                type="number" min="1" inputMode="numeric" placeholder="Ex : 8"
+                value={employeeCount}
+                onChange={(e) => handleEmployeeCountChange(e.target.value)}
+                className="w-full p-3 bg-surface-panel border border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none transition-all text-gray-900 dark:text-white font-bold"
+              />
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                Le forfait adapté est sélectionné automatiquement.
+              </p>
+            </div>
+
             <div className="space-y-4">
               {plansList.map((plan) => (
                 <label 
@@ -113,6 +140,9 @@ const Register = () => {
                     <span className={`font-bold ${selectedPlan === plan.id ? 'text-orange-600 dark:text-orange-400' : 'text-gray-900 dark:text-white'}`}>{plan.name}</span>
                     {selectedPlan === plan.id && <CheckCircle className="w-5 h-5 text-orange-500" />}
                   </div>
+                  <span className="block text-sm font-bold text-gray-700 dark:text-gray-200">
+                    {plan.employeeRange}
+                  </span>
                   <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
                     {plan.description}
                   </span>

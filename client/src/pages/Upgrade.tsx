@@ -17,7 +17,7 @@ const AVAILABLE_PLANS = [
     bg: 'bg-brand-primary/10',
     border: 'border-brand-primary/20',
     features: [
-      "Jusqu'à 5 employés inclus",
+      PRICING_PLANS.FITINI.employeeRange,
       "Pointage & Gestion des Congés",
       "Gestion de la Paie simplifiée",
       "Support client prioritaire"
@@ -33,7 +33,7 @@ const AVAILABLE_PLANS = [
     bg: 'bg-orange-500/10',
     border: 'border-orange-200 dark:border-orange-800/40',
     features: [
-      "Jusqu'à 10 employés inclus",
+      PRICING_PLANS.LOUBA.employeeRange,
       "Messagerie & Chat d'équipe sécurisé",
       "Gestion avancée des Salaires",
       "Gestion et Résolution des Conflits",
@@ -51,7 +51,7 @@ const AVAILABLE_PLANS = [
     bg: 'bg-purple-500/10',
     border: 'border-purple-200 dark:border-purple-800/40',
     features: [
-      "Employés illimités",
+      `${PRICING_PLANS.KORO.employeeRange} (illimité)`,
       "Messagerie & Chat d'équipe sécurisé",
       "Module d'Analyse RH & Graphiques",
       "Toutes les fonctionnalités débloquées",

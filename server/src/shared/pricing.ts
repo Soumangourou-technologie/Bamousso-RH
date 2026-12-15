@@ -7,6 +7,8 @@ export interface PlanDetails {
   priceMonthly: number;
   priceYearly: number;
   maxBase: number; // Use Infinity for unlimited
+  /** Tranche d'effectif couverte par la formule, telle qu'affichée aux clients. */
+  employeeRange: string;
   description: string;
 }
 
@@ -19,6 +21,7 @@ export const PRICING_PLANS: Record<PlanType, PlanDetails> = {
     priceMonthly: 4500,
     priceYearly: 54000,
     maxBase: 5,
+    employeeRange: 'De 1 à 5 employés',
     description: 'Idéal pour les petites équipes'
   },
   LOUBA: {
@@ -27,6 +30,7 @@ export const PRICING_PLANS: Record<PlanType, PlanDetails> = {
     priceMonthly: 8350,
     priceYearly: 100200,
     maxBase: 10,
+    employeeRange: 'De 6 à 10 employés',
     description: 'Parfait pour les PME en croissance'
   },
   KORO: {
@@ -35,8 +39,19 @@ export const PRICING_PLANS: Record<PlanType, PlanDetails> = {
     priceMonthly: 14700,
     priceYearly: 176400,
     maxBase: Infinity,
+    employeeRange: 'Plus de 10 employés',
     description: 'La solution complète sans limite'
   }
+};
+
+/**
+ * Formule adaptée à un effectif : 1 à 5 → FITINI, 6 à 10 → LOUBA, plus de 10 → KORO.
+ * Un effectif vide ou nul renvoie FITINI.
+ */
+export const planForEmployeeCount = (employeeCount: number): PlanType => {
+  if (employeeCount > PRICING_PLANS.LOUBA.maxBase) return 'KORO';
+  if (employeeCount > PRICING_PLANS.FITINI.maxBase) return 'LOUBA';
+  return 'FITINI';
 };
 
 export const calculateTotalAmount = (
