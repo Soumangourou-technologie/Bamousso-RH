@@ -38,6 +38,7 @@ interface Company {
   isActive?: boolean;
   logoUrl?: string | null;
   plan?: 'FITINI' | 'LOUBA' | 'KORO';
+  billingCycle?: 'MONTHLY' | 'YEARLY';
   trialEndsAt?: string | null;
   subscriptionEndsAt?: string | null;
   subscriptionStatus?: string;

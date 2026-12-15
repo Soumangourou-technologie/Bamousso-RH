@@ -1,5 +1,6 @@
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { BillingCycle, PlanType, PRICING_PLANS, calculateTotalAmount } from '@shared/pricing';
 
 const Locked = () => {
   const { company, logout } = useAuth();
@@ -25,18 +26,19 @@ const Locked = () => {
         <div className="flex flex-col sm:flex-row gap-3">
           <button
             onClick={() => {
-              const basePrice = company?.plan === 'KORO' ? 14700 : company?.plan === 'LOUBA' ? 7500 : 0;
-              const extraCost = company?.plan === 'KORO' ? 0 : (company?.extraEmployees || 0) * 850;
-              const finalPrice = basePrice + extraCost;
-              
+              const plan: PlanType = company?.plan && PRICING_PLANS[company.plan] ? company.plan : 'FITINI';
+              const billingCycle: BillingCycle = company?.billingCycle === 'YEARLY' ? 'YEARLY' : 'MONTHLY';
+              const extraEmployees = plan === 'KORO' ? 0 : (company?.extraEmployees || 0);
+
               navigate('/payment', {
                 state: {
                   plan: {
-                    id: company?.plan || 'LOUBA',
-                    name: company?.plan || 'LOUBA',
-                    finalPrice: finalPrice > 0 ? finalPrice : 7500,
+                    id: plan,
+                    name: PRICING_PLANS[plan].name,
+                    finalPrice: calculateTotalAmount(plan, billingCycle, extraEmployees),
                   },
-                  extraEmployees: company?.extraEmployees || 0,
+                  billingCycle,
+                  extraEmployees,
                   companyName: company?.name || 'Votre entreprise',
                   companyId: company?.id,
                   isAddOn: false
