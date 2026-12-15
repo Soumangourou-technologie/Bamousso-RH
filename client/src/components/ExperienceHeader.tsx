@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { accountHome } from '../utils/navigation';
 import Brand from './Brand';
+import InstallAppButton from './InstallAppButton';
 
 export default function ExperienceHeader() {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ export default function ExperienceHeader() {
       <NavLink to="/annuaire-pro">Annuaire Pro</NavLink>
     </nav>
     <div className="bm-nav-actions">
+      <InstallAppButton />
       <button type="button" className="bm-theme" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'}>{theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}</button>
       <Link className="bm-button bm-button-dark" to={user ? accountHome(user.role) : '/login'}>{user ? 'Mon espace' : 'Connexion'}<ArrowUpRight size={15} aria-hidden="true" /></Link>
     </div>

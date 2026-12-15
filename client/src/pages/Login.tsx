@@ -6,6 +6,7 @@ import api from '../utils/api';
 import { Eye, EyeOff, Lock, Mail, ArrowRight, BriefcaseBusiness, GraduationCap, Users } from 'lucide-react';
 import Brand from '../components/Brand';
 import ExperienceHeader from '../components/ExperienceHeader';
+import InstallAppButton from '../components/InstallAppButton';
 import { loginDestination } from '../utils/navigation';
 import KoraStrings, { type KoraHandle } from '../components/KoraStrings';
 import './Login.css';
@@ -158,6 +159,7 @@ const Login = () => {
             <p className="bml-foot">
               Pas encore de compte ? <Link to="/register">Choisir mon type de compte</Link>
             </p>
+            <InstallAppButton variant="card" />
           </div>
         </section>
       </main>

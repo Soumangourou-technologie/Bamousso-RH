@@ -26,6 +26,8 @@ export default defineConfig({
       manifest: {
         name: 'BAMOUSSO',
         short_name: 'Bamousso',
+        id: '/',
+        lang: 'fr',
         description: 'Plateforme moderne de gestion des ressources humaines et de la paie',
         theme_color: '#ffffff',
         background_color: '#ffffff',
