@@ -19,6 +19,10 @@ export const academyButton = 'rounded-lg bg-brand-900 px-4 py-2 font-semibold te
 export const academyCard = 'space-y-4 rounded-xl border border-surface-border bg-surface-panel p-6';
 
 type Summary = { id: string; title: string; description: string; durationMinutes: number; lessonCount: number };
+type Certificate = { courseId: string; courseTitle: string; issuedAt: string; code: string };
+
+const formatDate = (iso: string) => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long', timeZone: 'Africa/Abidjan' }).format(new Date(iso));
+const downloadUrl = (courseId: string) => `${API_URL}/api/academy/certificate?courseId=${encodeURIComponent(courseId)}`;
 
 export default function Academy() {
   const [params] = useSearchParams();
@@ -34,6 +38,7 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
   const userId = user?.id;
   const [course, setCourse] = useState<Course>();
   const [progress, setProgress] = useState<Progress>();
+  const [certificates, setCertificates] = useState<Certificate[]>([]);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
@@ -47,15 +52,17 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
     setError('');
     async function load() {
       try {
-        const [catalogueResponse, courseResponse, progressResponse] = await Promise.all([
+        const [catalogueResponse, courseResponse, progressResponse, certificatesResponse] = await Promise.all([
           api.get<Summary[]>('/academy/catalogue'),
           api.get<Course>(`/academy${query}`),
           userId ? api.get<Progress>(`/academy/progress${query}`) : undefined,
+          userId ? api.get<Certificate[]>('/academy/certificates') : undefined,
         ]);
         if (active) {
           setCatalogue(catalogueResponse.data);
           setCourse(courseResponse.data);
           setProgress(progressResponse?.data);
+          setCertificates(certificatesResponse?.data ?? []);
         }
       } catch {
         if (active) setError('Le parcours n’a pas pu être chargé. Actualisez la page pour réessayer.');
@@ -70,8 +77,12 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
     setError('');
     try {
       await action();
-      const response = await api.get<Progress>(`/academy/progress${query}`);
+      const [response, certificatesResponse] = await Promise.all([
+        api.get<Progress>(`/academy/progress${query}`),
+        api.get<Certificate[]>('/academy/certificates'),
+      ]);
       setProgress(response.data);
+      setCertificates(certificatesResponse.data);
     } catch (error) {
       setError(isAxiosError(error) && typeof error.response?.data?.message === 'string'
         ? error.response.data.message : 'L’action n’a pas pu être enregistrée.');
@@ -86,7 +97,7 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
     void update(async () => {
       const { data } = await api.post(`/academy/quiz${query}`, { answers: progress.questions.map((_, index) => answers[index]) });
       setResult(data.passed
-        ? `Quiz réussi (${data.score}/${data.total}). Ton attestation est disponible.`
+        ? `Quiz réussi (${data.score}/${data.total}). Ton certificat est disponible.`
         : `Résultat ${data.score}/${data.total}. Relis les leçons et réessaie.`);
     });
   }
@@ -154,7 +165,7 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
         {quizAvailable && !progress.passedAt && (
           <form className={card} onSubmit={submitQuiz}>
             <h2 className="text-xl font-bold">Quiz final</h2>
-            <p>Réponds correctement aux {progress.questions.length} questions pour obtenir ton attestation.</p>
+            <p>Réponds correctement aux {progress.questions.length} questions pour obtenir ton certificat.</p>
             {progress.questions.map((question, index) => (
               <fieldset key={question.prompt} className="space-y-2">
                 <legend className="font-semibold">{index + 1}. {question.prompt}</legend>
@@ -171,10 +182,37 @@ function AcademyCourse({ courseId }: { courseId: string | null }) {
           </form>
         )}
         {result && <p role="status" className={card}>{result}</p>}
-        {progress?.passedAt && (
-          <section className={card}>
-            <h2 className="text-xl font-bold">Formation terminée</h2>
-            <a className={`${button} inline-block`} href={`${API_URL}/api/academy/certificate${query}`}>Télécharger mon attestation PDF</a>
+        {progress?.passedAt && (() => {
+          const certificate = certificates.find(item => item.courseId === (courseId ?? catalogue[0]?.id));
+          return (
+            <section className={card}>
+              <h2 className="text-xl font-bold">Formation terminée 🎉</h2>
+              {certificate && <p>Numéro de ton certificat : <span className="font-mono font-semibold">{certificate.code}</span></p>}
+              <a className={`${button} inline-block`} href={`${API_URL}/api/academy/certificate${query}`}>Télécharger mon certificat PDF</a>
+            </section>
+          );
+        })()}
+        {user && certificates.length > 0 && (
+          <section className={card} aria-labelledby="my-certificates">
+            <h2 id="my-certificates" className="text-xl font-bold">Mes certificats</h2>
+            <p className="text-sm text-slate-600">
+              Télécharge et imprime tes certificats. Un recruteur peut vérifier leur authenticité sur{' '}
+              <Link className="text-brand-primary underline" to="/certificat">la page de vérification</Link> grâce au numéro imprimé.
+            </p>
+            <ul className="divide-y divide-surface-border">
+              {certificates.map(item => (
+                <li key={item.code} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                  <div>
+                    <p className="font-semibold">{item.courseTitle}</p>
+                    <p className="text-sm text-slate-600">Délivré le {formatDate(item.issuedAt)} · <span className="font-mono">{item.code}</span></p>
+                  </div>
+                  <div className="flex gap-3">
+                    <a className={`${button} inline-block`} href={downloadUrl(item.courseId)}>Télécharger</a>
+                    <Link className="self-center text-sm font-semibold text-brand-primary underline" to={`/certificat/${item.code}`}>Lien de vérification</Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </div>

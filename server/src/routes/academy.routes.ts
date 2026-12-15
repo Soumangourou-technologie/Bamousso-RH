@@ -2,13 +2,29 @@ import { Router } from "express";
 import PDFDocument from "pdfkit";
 import { z } from "zod";
 import { catalogue, completion, enrollment, pilot, publishedCourse } from "../academy/courses.js";
+import { certificateCode, certificatesOf, normalizeCertificateCode, verifyCertificate } from "../academy/certificates.js";
 import { authenticateAccount, type AuthRequest } from "../middleware/auth.js";
+import { frontendUrl } from "../utils/frontendUrl.js";
 import prisma from "../utils/prisma.js";
 
 const router = Router();
 type Course = NonNullable<Awaited<ReturnType<typeof publishedCourse>>>;
 
 router.get("/catalogue", async (_req, res) => res.json(await catalogue()));
+
+// Vérification publique : un recruteur saisit le numéro imprimé sur le certificat.
+router.get("/certificates/verify/:code", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const code = normalizeCertificateCode(String(req.params.code));
+  const certificate = code ? await verifyCertificate(code) : null;
+  if (!certificate) return res.status(404).json({ valid: false, message: "Aucun certificat ne correspond à ce numéro." });
+  res.json({ valid: true, ...certificate });
+});
+
+router.get("/certificates", authenticateAccount, async (req: AuthRequest, res) => {
+  res.set("Cache-Control", "no-store");
+  res.json(await certificatesOf(req.user!.id));
+});
 
 router.use(async (req, res, next) => {
   const id = z.string().min(1).max(100).safeParse(req.query.courseId ?? pilot.id);
@@ -97,16 +113,36 @@ router.get("/certificate", async (req: AuthRequest, res) => {
   });
   if (!result) return res.status(404).json({ message: "Attestation disponible après réussite du quiz." });
 
-  const pdf = new PDFDocument({ size: "A4", layout: "landscape", margin: 72 });
-  res.attachment("attestation-bamousso-academie.pdf").type("application/pdf");
-  pdf.pipe(res);
-  pdf.fillColor("#134e4a").font("Helvetica-Bold").fontSize(18).text("BAMOUSSO ACADÉMIE", { align: "center" });
-  pdf.moveDown(2).fillColor("#111827").fontSize(32).text("Attestation de fin de formation", { align: "center" });
-  pdf.moveDown().font("Helvetica").fontSize(17).text("Cette attestation est délivrée à", { align: "center" });
-  pdf.moveDown().font("Helvetica-Bold").fontSize(26).text(`${result.user.firstName} ${result.user.lastName}`, { align: "center" });
-  pdf.moveDown().font("Helvetica").fontSize(17).text(`pour avoir terminé la formation « ${course.title} » et réussi le quiz final.`, { align: "center" });
+  const code = certificateCode(req.user!.id, course.id, result.createdAt);
+  const verifyUrl = `${frontendUrl()}/certificat/${code}`;
+  const holder = `${result.user.firstName} ${result.user.lastName}`;
   const date = new Intl.DateTimeFormat("fr-CI", { dateStyle: "long", timeZone: "Africa/Abidjan" }).format(result.createdAt);
-  pdf.moveDown(2).fontSize(13).text(`Délivrée le ${date}`, { align: "center" });
+
+  const pdf = new PDFDocument({ size: "A4", layout: "landscape", margin: 0, info: { Title: `Certificat — ${course.title}`, Author: "Bamousso Académie" } });
+  res.attachment(`certificat-bamousso-${code}.pdf`).type("application/pdf");
+  pdf.pipe(res);
+  const { width, height } = pdf.page;
+  const brand = "#134e4a";
+  const gold = "#b45309";
+  const centered = (text: string, y: number, font: string, size: number, color: string) =>
+    pdf.font(font).fontSize(size).fillColor(color).text(text, 120, y, { width: width - 240, align: "center", lineGap: 4 });
+
+  // Cadre : bordure principale et filet doré
+  pdf.lineWidth(6).strokeColor(brand).rect(24, 24, width - 48, height - 48).stroke();
+  pdf.lineWidth(1.5).strokeColor(gold).rect(38, 38, width - 76, height - 76).stroke();
+
+  centered("BAMOUSSO ACADÉMIE", 80, "Helvetica-Bold", 16, brand);
+  centered("La mère des RH", 102, "Helvetica-Oblique", 11, gold);
+  centered("Certificat de fin de formation", 150, "Helvetica-Bold", 34, "#111827");
+  centered("Ce certificat est délivré à", 215, "Helvetica", 15, "#374151");
+  centered(holder, 245, "Helvetica-Bold", 30, brand);
+  pdf.lineWidth(1).strokeColor(gold).moveTo(width / 2 - 160, 288).lineTo(width / 2 + 160, 288).stroke();
+  // Un titre long peut tenir sur plusieurs lignes : la date se place sous le paragraphe, où qu'il finisse.
+  centered(`pour avoir suivi la formation « ${course.title} » et réussi le quiz final.`, 305, "Helvetica", 15, "#374151");
+  centered(`Délivré le ${date}`, Math.max(pdf.y + 28, 375), "Helvetica-Bold", 13, "#111827");
+
+  centered(`N° ${code}`, height - 130, "Helvetica-Bold", 12, brand);
+  centered(`Authenticité vérifiable sur ${verifyUrl}`, height - 110, "Helvetica", 10, "#4b5563");
   pdf.end();
 });
 
