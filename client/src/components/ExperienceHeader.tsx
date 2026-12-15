@@ -14,6 +14,7 @@ export default function ExperienceHeader() {
     <nav className="bm-navigation" aria-label="Navigation principale">
       <NavLink to="/particulier">Particulier</NavLink>
       <NavLink to="/entreprise">Entreprise</NavLink>
+      <NavLink to="/fonctionnalites">Fonctionnalités</NavLink>
       <NavLink to="/academie">Académie</NavLink>
       <NavLink to="/annuaire-pro">Annuaire Pro</NavLink>
     </nav>

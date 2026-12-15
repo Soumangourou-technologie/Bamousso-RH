@@ -25,6 +25,7 @@ import Landing from './pages/Landing';
 import Audience from './pages/Audience';
 import Academy from "./pages/Academy";
 import CertificateVerification from "./pages/CertificateVerification";
+import Features from './pages/Features';
 import { AcademyAdmin, AcademyTeam } from "./pages/AcademyManagement";
 import MainLayout from './layouts/MainLayout';
 import Register from './pages/Register';
@@ -80,6 +81,7 @@ function App() {
               <Route path="/" element={<RootRoute />} />
               <Route path="/particulier" element={<Audience kind="personal" />} />
               <Route path="/entreprise" element={<Audience kind="company" />} />
+              <Route path="/fonctionnalites" element={<Features />} />
               <Route path="/annuaire-pro" element={<ProfessionalDirectory />} />
               <Route path="/academie" element={<Academy />} />
               <Route path="/certificat" element={<CertificateVerification />} />
