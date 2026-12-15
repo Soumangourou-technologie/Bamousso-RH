@@ -6,6 +6,14 @@ import { motion } from 'framer-motion';
 import { PricingToggle } from '../components/PricingToggle';
 import { BillingCycle, PlanType, PRICING_PLANS, EXTRA_EMPLOYEE_COST_MONTHLY } from '@shared/pricing';
 
+// Toutes les formules incluent le socle RH complet ; seuls l'effectif et le support changent.
+const CORE_FEATURES = [
+  "Pointage, présences et congés",
+  "Paie, salaires et horaires de travail",
+  "Messagerie et suivi disciplinaire",
+  "Statistiques RH et comptabilité",
+];
+
 const AVAILABLE_PLANS = [
   { 
     id: 'FITINI', 
@@ -18,8 +26,7 @@ const AVAILABLE_PLANS = [
     border: 'border-brand-primary/20',
     features: [
       PRICING_PLANS.FITINI.employeeRange,
-      "Pointage & Gestion des Congés",
-      "Gestion de la Paie simplifiée",
+      ...CORE_FEATURES,
       "Support client prioritaire"
     ]
   },
@@ -34,11 +41,8 @@ const AVAILABLE_PLANS = [
     border: 'border-orange-200 dark:border-orange-800/40',
     features: [
       PRICING_PLANS.LOUBA.employeeRange,
-      "Messagerie & Chat d'équipe sécurisé",
-      "Gestion avancée des Salaires",
-      "Gestion et Résolution des Conflits",
-      "Support client prioritaire",
-      "Pointage et Congés inclus"
+      ...CORE_FEATURES,
+      "Support client prioritaire"
     ]
   },
   { 
@@ -52,9 +56,7 @@ const AVAILABLE_PLANS = [
     border: 'border-purple-200 dark:border-purple-800/40',
     features: [
       `${PRICING_PLANS.KORO.employeeRange} (illimité)`,
-      "Messagerie & Chat d'équipe sécurisé",
-      "Module d'Analyse RH & Graphiques",
-      "Toutes les fonctionnalités débloquées",
+      ...CORE_FEATURES,
       "Support Direct Instantané 24h/7j",
       "Performance applicative maximale"
     ]

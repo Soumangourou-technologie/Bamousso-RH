@@ -1,6 +1,5 @@
 import { Router } from "express";
 import { authenticate } from "../middleware/auth.js";
-import { requirePlan } from "../middleware/planGate.js";
 import {
   getAnalyticsSummary,
   getLeavesPerMonth,
@@ -11,7 +10,6 @@ import {
 const router = Router();
 
 router.use(authenticate);
-router.use(requirePlan("LOUBA")); // Analytics : LOUBA et Koro uniquement
 
 router.get("/summary", getAnalyticsSummary);
 router.get("/leaves-per-month", getLeavesPerMonth);
