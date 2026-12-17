@@ -113,7 +113,7 @@ const ClientRegistrationAdmin = () => {
         <Icon className="w-4 h-4 text-orange-400 mt-0.5 shrink-0" />
         <div>
           <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-bold">{label}</p>
-          <p className="text-sm text-white font-medium">{value}</p>
+          <p className="text-sm text-gray-900 dark:text-white font-medium">{value}</p>
         </div>
       </div>
     );
@@ -159,7 +159,7 @@ const ClientRegistrationAdmin = () => {
                   {g.commercial.firstName[0]}{g.commercial.lastName[0]}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-white font-bold truncate">{g.commercial.firstName} {g.commercial.lastName}</p>
+                  <p className="text-gray-900 dark:text-white font-bold truncate">{g.commercial.firstName} {g.commercial.lastName}</p>
                   <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{g.commercial.email}</p>
                 </div>
               </div>
@@ -193,7 +193,7 @@ const ClientRegistrationAdmin = () => {
             {selectedGroup.commercial.firstName[0]}{selectedGroup.commercial.lastName[0]}
           </div>
           <div>
-            <p className="text-white font-bold text-lg">{selectedGroup.commercial.firstName} {selectedGroup.commercial.lastName}</p>
+            <p className="text-gray-900 dark:text-white font-bold text-lg">{selectedGroup.commercial.firstName} {selectedGroup.commercial.lastName}</p>
             <p className="text-xs text-gray-400">{selectedGroup.count} enregistrement{selectedGroup.count > 1 ? 's' : ''}</p>
           </div>
         </div>
@@ -210,7 +210,7 @@ const ClientRegistrationAdmin = () => {
                     {reg.clientType === 'ENTREPRISE' ? <Building2 className="w-5 h-5 text-blue-400" /> : <User className="w-5 h-5 text-green-400" />}
                   </div>
                   <div>
-                    <p className="text-white font-bold">{reg.firstName} {reg.lastName}</p>
+                    <p className="text-gray-900 dark:text-white font-bold">{reg.firstName} {reg.lastName}</p>
                     <p className="text-xs text-gray-500 dark:text-gray-400">{reg.clientType === 'ENTREPRISE' ? reg.companyName || 'Entreprise' : 'Particulier'} • {reg.city || 'N/A'}</p>
                   </div>
                 </div>
@@ -255,7 +255,7 @@ const ClientRegistrationAdmin = () => {
               {r.firstName[0]}{r.lastName[0]}
             </div>
             <div>
-              <h2 className="text-xl font-black text-white">{r.firstName} {r.lastName}</h2>
+              <h2 className="text-xl font-black text-gray-900 dark:text-white">{r.firstName} {r.lastName}</h2>
               <p className="text-xs text-gray-400 flex items-center gap-2">
                 {r.clientType === 'ENTREPRISE' ? <Building2 className="w-3 h-3" /> : <User className="w-3 h-3" />}
                 {r.clientType} • Enregistré le {new Date(r.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' })}
@@ -356,21 +356,21 @@ const ClientRegistrationAdmin = () => {
                 <a href={r.idDocumentUrlRecto} target="_blank" rel="noreferrer"
                   className="flex items-center gap-3 bg-white dark:bg-[#1f1f1f]/5 hover:bg-white dark:bg-[#1f1f1f]/10 rounded-xl p-4 transition-all">
                   <Download className="w-5 h-5 text-orange-400" />
-                  <span className="text-sm text-gray-300 font-medium">Télécharger le Recto</span>
+                  <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">Télécharger le Recto</span>
                 </a>
               )}
               {r.idDocumentUrlVerso && (
                 <a href={r.idDocumentUrlVerso} target="_blank" rel="noreferrer"
                   className="flex items-center gap-3 bg-white dark:bg-[#1f1f1f]/5 hover:bg-white dark:bg-[#1f1f1f]/10 rounded-xl p-4 transition-all">
                   <Download className="w-5 h-5 text-orange-400" />
-                  <span className="text-sm text-gray-300 font-medium">Télécharger le Verso</span>
+                  <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">Télécharger le Verso</span>
                 </a>
               )}
               {r.idDocumentUrl && !r.idDocumentUrlRecto && (
                 <a href={r.idDocumentUrl} target="_blank" rel="noreferrer"
                   className="flex items-center gap-3 bg-white dark:bg-[#1f1f1f]/5 hover:bg-white dark:bg-[#1f1f1f]/10 rounded-xl p-4 transition-all">
                   <Download className="w-5 h-5 text-orange-400" />
-                  <span className="text-sm text-gray-300 font-medium">Télécharger la pièce d'identité</span>
+                  <span className="text-sm text-gray-700 dark:text-gray-300 font-medium">Télécharger la pièce d'identité</span>
                 </a>
               )}
             </div>
@@ -387,7 +387,7 @@ const ClientRegistrationAdmin = () => {
                 <a key={doc.id} href={doc.url} target="_blank" rel="noreferrer"
                   className="flex items-center gap-3 bg-white dark:bg-[#1f1f1f]/5 hover:bg-white dark:bg-[#1f1f1f]/10 rounded-xl p-3 transition-all">
                   <FileText className="w-4 h-4 text-blue-400" />
-                  <span className="text-sm text-gray-300 flex-1">{doc.title}</span>
+                  <span className="text-sm text-gray-700 dark:text-gray-300 flex-1">{doc.title}</span>
                   <span className="text-[10px] text-gray-500 dark:text-gray-400">{new Date(doc.createdAt).toLocaleDateString('fr-FR')}</span>
                   <Download className="w-4 h-4 text-gray-400" />
                 </a>
@@ -410,7 +410,7 @@ const ClientRegistrationAdmin = () => {
             <Briefcase className="w-7 h-7 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-white tracking-tight">Clients Commerciaux</h1>
+            <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">Clients Commerciaux</h1>
             <p className="text-sm text-gray-400">Enregistrements clients par commercial</p>
           </div>
         </div>

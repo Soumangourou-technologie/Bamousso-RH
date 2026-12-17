@@ -171,7 +171,7 @@ const SuperAdminOfflineClients = () => {
               <Wallet className="w-10 h-10" />
             </div>
             <div>
-              <h1 className="text-4xl font-black text-white mb-2 tracking-tight">Clients Hors-Ligne</h1>
+              <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">Clients Hors-Ligne</h1>
               <p className="text-brand-accent font-bold uppercase tracking-[0.3em] text-xs">Paiement Comptant (Cash)</p>
             </div>
           </div>
@@ -199,7 +199,7 @@ const SuperAdminOfflineClients = () => {
             <div className={`absolute top-0 right-0 w-24 h-24 bg-linear-to-br ${stat.color} opacity-10 rounded-bl-[3rem] transition-transform group-hover:scale-125 duration-500`} />
             <stat.icon className="w-8 h-8 text-white/20 mb-6" />
             <p className="text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] mb-1">{stat.label}</p>
-            <p className="text-3xl font-black text-white tracking-tighter">{stat.value}</p>
+            <p className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">{stat.value}</p>
           </motion.div>
         ))}
       </div>
@@ -207,26 +207,26 @@ const SuperAdminOfflineClients = () => {
       {/* Main Content */}
       <div className="glass-card rounded-[2.5rem] p-10">
         <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-10">
-          <h2 className="text-3xl font-black text-white tracking-tight">Liste des entreprises</h2>
+          <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Liste des entreprises</h2>
           <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-5 h-5" />
               <input 
                 type="text" placeholder="Rechercher..."
                 value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
-                className="pl-12 pr-6 py-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl w-full md:w-72 focus:ring-2 focus:ring-brand-primary text-white font-bold placeholder:text-gray-600 dark:text-gray-400"
+                className="pl-12 pr-6 py-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl w-full md:w-72 focus:ring-2 focus:ring-brand-primary text-gray-900 dark:text-white font-bold placeholder:text-gray-600 dark:text-gray-400"
               />
             </div>
             <div className="relative">
               <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-5 h-5" />
               <select 
                 value={filterPlan} onChange={e => setFilterPlan(e.target.value)}
-                className="pl-12 pr-10 py-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary appearance-none font-bold text-gray-900 dark:text-white cursor-pointer"
+                className="pl-12 pr-10 py-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary appearance-none font-bold text-gray-900 dark:text-white cursor-pointer"
               >
-                <option value="ALL" className="bg-brand-900">Tous les plans</option>
-                <option value="FITINI" className="bg-brand-900">Fitini</option>
-                <option value="LOUBA" className="bg-brand-900">Louba</option>
-                <option value="KORO" className="bg-brand-900">Kôrô</option>
+                <option value="ALL" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Tous les plans</option>
+                <option value="FITINI" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Fitini</option>
+                <option value="LOUBA" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Louba</option>
+                <option value="KORO" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Kôrô</option>
               </select>
             </div>
           </div>
@@ -237,11 +237,11 @@ const SuperAdminOfflineClients = () => {
             {filteredCompanies.map(company => (
               <motion.div 
                 layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                key={company.id} className={`p-8 rounded-4xl border transition-all duration-300 group hover:shadow-2xl min-w-[320px] md:min-w-0 snap-center ${company.isLocked ? 'bg-rose-500/10 border-rose-500/20' : 'bg-white dark:bg-[#1f1f1f]/5 border-white/10 hover:border-brand-primary/30'}`}
+                key={company.id} className={`p-8 rounded-4xl border transition-all duration-300 group hover:shadow-2xl min-w-[320px] md:min-w-0 snap-center ${company.isLocked ? 'bg-rose-500/10 border-rose-500/20' : 'bg-white dark:bg-[#1f1f1f]/5 border-gray-200 dark:border-white/10 hover:border-brand-primary/30'}`}
               >
                 <div className="flex justify-between items-start mb-6">
                   <div className="min-w-0">
-                    <h3 className="text-2xl font-black text-white leading-tight group-hover:text-brand-primary transition-colors truncate">{company.name}</h3>
+                    <h3 className="text-2xl font-black text-gray-900 dark:text-white leading-tight group-hover:text-brand-primary transition-colors truncate">{company.name}</h3>
                     <div className="flex items-center gap-2 mt-2">
                       <div className="w-2 h-2 rounded-full bg-brand-primary shadow-[0_0_8px_rgba(255,87,34,0.8)]" />
                       <span className="text-[10px] font-black text-brand-accent uppercase tracking-[0.2em]">{PLAN_LABELS[company.plan]} ({company.billingCycle === 'YEARLY' ? 'Annuel' : 'Mensuel'})</span>
@@ -255,7 +255,7 @@ const SuperAdminOfflineClients = () => {
                 <div className="space-y-4 mb-8">
                   <div className="flex justify-between text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest gap-2">
                     <span className="shrink-0">Administrateur</span>
-                    <span className="text-gray-300 truncate">{company.manager?.firstName} {company.manager?.lastName}</span>
+                    <span className="text-gray-700 dark:text-gray-300 truncate">{company.manager?.firstName} {company.manager?.lastName}</span>
                   </div>
                   <div className="flex justify-between text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest gap-2">
                     <span className="shrink-0">Contact / Email</span>
@@ -263,7 +263,7 @@ const SuperAdminOfflineClients = () => {
                   </div>
                   <div className="flex justify-between text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest gap-2">
                     <span className="shrink-0">Effectif</span>
-                    <span className="text-gray-300 font-black">{company._count?.users || 0} membres</span>
+                    <span className="text-gray-700 dark:text-gray-300 font-black">{company._count?.users || 0} membres</span>
                   </div>
                   <div className="flex justify-between text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest gap-2">
                     <span className="shrink-0">Échéance</span>
@@ -291,7 +291,7 @@ const SuperAdminOfflineClients = () => {
                   </button>
                   <button 
                     onClick={() => handleDelete(company)}
-                    className="p-3 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 text-gray-500 dark:text-gray-400 hover:text-rose-500 hover:border-rose-500/30 rounded-xl transition-all flex items-center justify-center"
+                    className="p-3 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:text-rose-500 hover:border-rose-500/30 rounded-xl transition-all flex items-center justify-center"
                     title="Supprimer définitivement"
                   >
                     <X className="w-5 h-5" />
@@ -307,9 +307,9 @@ const SuperAdminOfflineClients = () => {
       <AnimatePresence>
         {isCreateModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-2xl w-full shadow-2xl border-white/20 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-2xl w-full shadow-2xl border-gray-200 dark:border-white/20 max-h-[90vh] overflow-y-auto custom-scrollbar">
               <div className="flex justify-between items-center mb-8">
-                <h3 className="text-3xl font-black text-white tracking-tight">Ajouter un Client (Espèces)</h3>
+                <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Ajouter un Client (Espèces)</h3>
                 <button onClick={() => setIsCreateModalOpen(false)} className="p-2 hover:bg-white dark:bg-[#1f1f1f]/10 rounded-full transition-colors"><X className="w-6 h-6 text-gray-500 dark:text-gray-400" /></button>
               </div>
               <form onSubmit={handleCreateOfflineCompany} className="space-y-6">
@@ -317,12 +317,12 @@ const SuperAdminOfflineClients = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Nom de l'entreprise</label>
-                    <input required placeholder="Ex: Soumangourou Tech" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                    <input required placeholder="Ex: Soumangourou Tech" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                       value={formData.companyName} onChange={e => setFormData({...formData, companyName: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Téléphone</label>
-                    <input required placeholder="+225 0102030405" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                    <input required placeholder="+225 0102030405" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                       value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
                   </div>
                 </div>
@@ -330,12 +330,12 @@ const SuperAdminOfflineClients = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Prénom Admin</label>
-                    <input required placeholder="Prénom" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                    <input required placeholder="Prénom" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                       value={formData.firstName} onChange={e => setFormData({...formData, firstName: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Nom Admin</label>
-                    <input required placeholder="Nom" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                    <input required placeholder="Nom" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                       value={formData.lastName} onChange={e => setFormData({...formData, lastName: e.target.value})} />
                   </div>
                 </div>
@@ -343,12 +343,12 @@ const SuperAdminOfflineClients = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Email Admin</label>
-                    <input required type="email" placeholder="admin@entreprise.com" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                    <input required type="email" placeholder="admin@entreprise.com" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                       value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Mot de passe provisoire</label>
-                    <input required type="text" placeholder="Mot de passe" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                    <input required type="text" placeholder="Mot de passe" className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                       value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} />
                   </div>
                 </div>
@@ -356,17 +356,17 @@ const SuperAdminOfflineClients = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Forfait Choisi</label>
-                    <select value={formData.plan} onChange={e => setFormData({...formData, plan: e.target.value})} className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold appearance-none">
-                      <option value="FITINI" className="bg-brand-900">FITINI</option>
-                      <option value="LOUBA" className="bg-brand-900">LOUBA</option>
-                      <option value="KORO" className="bg-brand-900">KÔRÔ</option>
+                    <select value={formData.plan} onChange={e => setFormData({...formData, plan: e.target.value})} className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold appearance-none">
+                      <option value="FITINI" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">FITINI</option>
+                      <option value="LOUBA" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">LOUBA</option>
+                      <option value="KORO" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">KÔRÔ</option>
                     </select>
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black text-brand-accent uppercase tracking-widest">Cycle</label>
-                    <select value={formData.billingCycle} onChange={e => setFormData({...formData, billingCycle: e.target.value})} className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold appearance-none">
-                      <option value="MONTHLY" className="bg-brand-900">Mensuel</option>
-                      <option value="YEARLY" className="bg-brand-900">Annuel</option>
+                    <select value={formData.billingCycle} onChange={e => setFormData({...formData, billingCycle: e.target.value})} className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold appearance-none">
+                      <option value="MONTHLY" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Mensuel</option>
+                      <option value="YEARLY" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Annuel</option>
                     </select>
                   </div>
                 </div>
@@ -384,8 +384,8 @@ const SuperAdminOfflineClients = () => {
       <AnimatePresence>
         {isPlanModalOpen && selectedCompany && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-sm w-full shadow-2xl border-white/20">
-              <h3 className="text-3xl font-black text-white mb-8 tracking-tight">Modifier Plan/Cycle</h3>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-sm w-full shadow-2xl border-gray-200 dark:border-white/20">
+              <h3 className="text-3xl font-black text-gray-900 dark:text-white mb-8 tracking-tight">Modifier Plan/Cycle</h3>
               
               <div className="space-y-4">
                 <div className="space-y-2 mb-4">
@@ -393,11 +393,11 @@ const SuperAdminOfflineClients = () => {
                   <select 
                     id="planSelect"
                     defaultValue={selectedCompany.plan}
-                    className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold appearance-none"
+                    className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold appearance-none"
                   >
-                    <option value="FITINI" className="bg-brand-900">FITINI</option>
-                    <option value="LOUBA" className="bg-brand-900">LOUBA</option>
-                    <option value="KORO" className="bg-brand-900">KÔRÔ</option>
+                    <option value="FITINI" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">FITINI</option>
+                    <option value="LOUBA" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">LOUBA</option>
+                    <option value="KORO" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">KÔRÔ</option>
                   </select>
                 </div>
                 
@@ -406,10 +406,10 @@ const SuperAdminOfflineClients = () => {
                   <select 
                     id="cycleSelect"
                     defaultValue={selectedCompany.billingCycle}
-                    className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold appearance-none"
+                    className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold appearance-none"
                   >
-                    <option value="MONTHLY" className="bg-brand-900">Mensuel</option>
-                    <option value="YEARLY" className="bg-brand-900">Annuel</option>
+                    <option value="MONTHLY" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Mensuel</option>
+                    <option value="YEARLY" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Annuel</option>
                   </select>
                 </div>
 

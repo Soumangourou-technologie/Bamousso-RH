@@ -296,7 +296,7 @@ const DashboardSuperAdmin = () => {
               <ShieldCheck className="w-10 h-10" />
             </div>
             <div>
-              <h1 className="text-4xl font-black text-white mb-2 tracking-tight">Super-Admin Panel</h1>
+              <h1 className="text-4xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">Super-Admin Panel</h1>
               <p className="text-brand-accent font-bold uppercase tracking-[0.3em] text-xs">Gestion globale • Bamousso RH</p>
             </div>
           </div>
@@ -316,13 +316,13 @@ const DashboardSuperAdmin = () => {
             <button 
               onClick={fetchLogs}
               disabled={logsLoading}
-              className="bg-white dark:bg-[#1f1f1f]/10 hover:bg-white dark:bg-[#1f1f1f]/20 text-gray-900 dark:text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2.5 border border-white/10 transition-all active:scale-95 text-sm"
+              className="bg-white dark:bg-[#1f1f1f]/10 hover:bg-white dark:bg-[#1f1f1f]/20 text-gray-900 dark:text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2.5 border border-gray-200 dark:border-white/10 transition-all active:scale-95 text-sm"
             >
               <Terminal className={`w-5 h-5 ${logsLoading ? 'animate-spin' : 'text-brand-accent'}`} /> {logsLoading ? 'Chargement...' : 'Logs Système'}
             </button>
             <button 
               onClick={exportToPDF}
-              className="bg-white dark:bg-[#1f1f1f]/10 hover:bg-white dark:bg-[#1f1f1f]/20 text-gray-900 dark:text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2.5 border border-white/10 transition-all active:scale-95 text-sm"
+              className="bg-white dark:bg-[#1f1f1f]/10 hover:bg-white dark:bg-[#1f1f1f]/20 text-gray-900 dark:text-white px-6 py-3.5 rounded-2xl font-black flex items-center gap-2.5 border border-gray-200 dark:border-white/10 transition-all active:scale-95 text-sm"
             >
               <FileText className="w-5 h-5 text-brand-accent" /> Exporter PDF
             </button>
@@ -352,7 +352,7 @@ const DashboardSuperAdmin = () => {
             <div className={`absolute top-0 right-0 w-24 h-24 bg-linear-to-br ${stat.color} opacity-10 rounded-bl-[3rem] transition-transform group-hover:scale-125 duration-500`} />
             <stat.icon className="w-8 h-8 text-white/20 mb-6" />
             <p className="text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] mb-1">{stat.label}</p>
-            <p className="text-3xl font-black text-white tracking-tighter">{stat.value}</p>
+            <p className="text-3xl font-black text-gray-900 dark:text-white tracking-tighter">{stat.value}</p>
           </motion.div>
         ))}
       </div>
@@ -363,11 +363,11 @@ const DashboardSuperAdmin = () => {
       >
         <div className="flex items-center gap-4 mb-8">
            <ShieldCheck className="w-8 h-8 text-brand-primary" />
-           <h2 className="text-3xl font-black text-white tracking-tight">Équipe Super-Admin</h2>
+           <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Équipe Super-Admin</h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
            {superAdmins.map((admin) => (
-             <div key={admin.id} className="p-6 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-4xl flex items-center gap-4 group hover:bg-white dark:bg-[#1f1f1f]/10 transition-all">
+             <div key={admin.id} className="p-6 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-4xl flex items-center gap-4 group hover:bg-white dark:bg-[#1f1f1f]/10 transition-all">
                 <div className="relative">
                   <div className="w-14 h-14 rounded-2xl bg-linear-to-br from-brand-primary to-brand-accent flex items-center justify-center text-white font-black text-xl shadow-lg">
                     {admin.firstName[0]}
@@ -375,7 +375,7 @@ const DashboardSuperAdmin = () => {
                   <div className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-4 border-[#1a0f0a] ${admin.isOnline ? 'bg-emerald-500' : 'bg-gray-50 dark:bg-gray-800/500'}`} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-black text-white truncate">{admin.firstName} {admin.lastName}</p>
+                  <p className="text-sm font-black text-gray-900 dark:text-white truncate">{admin.firstName} {admin.lastName}</p>
                   <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">{admin.isOnline ? 'En ligne' : 'Hors ligne'}</p>
                   <p className="text-[9px] text-gray-500 dark:text-gray-400 font-medium italic">Inscrit le {new Date(admin.createdAt).toLocaleDateString()}</p>
                 </div>
@@ -385,7 +385,7 @@ const DashboardSuperAdmin = () => {
       </motion.div>
 
       {/* Tabs */}
-      <div className="flex gap-4 border-b border-white/10 pb-4 overflow-x-auto no-scrollbar">
+      <div className="flex gap-4 border-b border-gray-200 dark:border-white/10 pb-4 overflow-x-auto no-scrollbar">
         <button 
           onClick={() => setActiveTab('companies')}
           className={`px-8 py-3 rounded-xl font-black text-xs uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'companies' ? 'bg-brand-primary text-white shadow-lg shadow-brand-primary/20' : 'text-gray-500 dark:text-gray-400 hover:text-white'}`}
@@ -411,26 +411,26 @@ const DashboardSuperAdmin = () => {
         {activeTab === 'companies' ? (
           <>
             <div id="companies-section" className="flex flex-col md:flex-row justify-between items-center gap-6 mb-10 scroll-mt-24">
-              <h2 className="text-3xl font-black text-white tracking-tight">Gestion des Entreprises</h2>
+              <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Gestion des Entreprises</h2>
               <div className="flex flex-col md:flex-row gap-4 w-full md:w-auto">
                 <div className="relative">
                   <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-5 h-5" />
                   <input 
                     type="text" placeholder="Rechercher..."
                     value={searchTerm} onChange={e => setSearchTerm(e.target.value)}
-                    className="pl-12 pr-6 py-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl w-full md:w-72 focus:ring-2 focus:ring-brand-primary text-white font-bold placeholder:text-gray-600 dark:text-gray-400"
+                    className="pl-12 pr-6 py-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl w-full md:w-72 focus:ring-2 focus:ring-brand-primary text-gray-900 dark:text-white font-bold placeholder:text-gray-600 dark:text-gray-400"
                   />
                 </div>
                 <div className="relative">
                   <Filter className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 w-5 h-5" />
                   <select 
                     value={filterPlan} onChange={e => setFilterPlan(e.target.value)}
-                    className="pl-12 pr-10 py-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary appearance-none font-bold text-gray-900 dark:text-white cursor-pointer"
+                    className="pl-12 pr-10 py-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary appearance-none font-bold text-gray-900 dark:text-white cursor-pointer"
                   >
-                    <option value="ALL" className="bg-brand-900">Tous les plans</option>
-                    <option value="FITINI" className="bg-brand-900">Fitini</option>
-                    <option value="LOUBA" className="bg-brand-900">Louba</option>
-                    <option value="KORO" className="bg-brand-900">Kôrô</option>
+                    <option value="ALL" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Tous les plans</option>
+                    <option value="FITINI" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Fitini</option>
+                    <option value="LOUBA" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Louba</option>
+                    <option value="KORO" className="bg-white text-gray-900 dark:bg-brand-900 dark:text-white">Kôrô</option>
                   </select>
                 </div>
               </div>
@@ -441,11 +441,11 @@ const DashboardSuperAdmin = () => {
                 {filteredCompanies.map(company => (
                   <motion.div 
                     layout initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                    key={company.id} className={`p-8 rounded-4xl border transition-all duration-300 group hover:shadow-2xl min-w-[320px] md:min-w-0 snap-center ${company.isLocked ? 'bg-rose-500/10 border-rose-500/20' : 'bg-white dark:bg-[#1f1f1f]/5 border-white/10 hover:border-brand-primary/30'}`}
+                    key={company.id} className={`p-8 rounded-4xl border transition-all duration-300 group hover:shadow-2xl min-w-[320px] md:min-w-0 snap-center ${company.isLocked ? 'bg-rose-500/10 border-rose-500/20' : 'bg-white dark:bg-[#1f1f1f]/5 border-gray-200 dark:border-white/10 hover:border-brand-primary/30'}`}
                   >
                     <div className="flex justify-between items-start mb-6">
                       <div className="min-w-0">
-                        <h3 className="text-2xl font-black text-white leading-tight group-hover:text-brand-primary transition-colors truncate">{company.name}</h3>
+                        <h3 className="text-2xl font-black text-gray-900 dark:text-white leading-tight group-hover:text-brand-primary transition-colors truncate">{company.name}</h3>
                         <div className="flex items-center gap-2 mt-2">
                           <div className="w-2 h-2 rounded-full bg-brand-primary shadow-[0_0_8px_rgba(255,87,34,0.8)]" />
                           <span className="text-[10px] font-black text-brand-accent uppercase tracking-[0.2em]">{PLAN_LABELS[company.plan]}</span>
@@ -459,7 +459,7 @@ const DashboardSuperAdmin = () => {
                     <div className="space-y-4 mb-8">
                       <div className="flex justify-between text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest gap-2">
                         <span className="shrink-0">Administrateur</span>
-                        <span className="text-gray-300 truncate">{company.manager?.firstName} {company.manager?.lastName}</span>
+                        <span className="text-gray-700 dark:text-gray-300 truncate">{company.manager?.firstName} {company.manager?.lastName}</span>
                       </div>
                       <div className="flex justify-between text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest gap-2">
                         <span className="shrink-0">Contact / WhatsApp</span>
@@ -467,7 +467,7 @@ const DashboardSuperAdmin = () => {
                       </div>
                       <div className="flex justify-between text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest gap-2">
                         <span className="shrink-0">Effectif</span>
-                        <span className="text-gray-300 font-black">{company._count?.users || 0} membres</span>
+                        <span className="text-gray-700 dark:text-gray-300 font-black">{company._count?.users || 0} membres</span>
                       </div>
                       <div className="flex justify-between text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest gap-2">
                         <span className="shrink-0">Échéance</span>
@@ -487,7 +487,7 @@ const DashboardSuperAdmin = () => {
                       </button>
                       <button 
                         onClick={() => handleDeleteCompany(company)}
-                        className="p-4 rounded-2xl bg-white dark:bg-[#1f1f1f]/5 border border-white/10 text-gray-500 dark:text-gray-400 hover:text-rose-500 hover:border-rose-500/30 transition-all active:scale-95"
+                        className="p-4 rounded-2xl bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 text-gray-500 dark:text-gray-400 hover:text-rose-500 hover:border-rose-500/30 transition-all active:scale-95"
                         title="Supprimer définitivement"
                       >
                         <X className="w-5 h-5" />
@@ -501,7 +501,7 @@ const DashboardSuperAdmin = () => {
         ) : activeTab === 'payments' ? (
           <>
             <div id="payments-section" className="flex justify-between items-center mb-10 scroll-mt-24">
-              <h2 className="text-3xl font-black text-white tracking-tight">Historique des Factures</h2>
+              <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Historique des Factures</h2>
               <p className="text-gray-500 dark:text-gray-400 font-bold uppercase tracking-widest text-[10px]">{payments.length} transactions réussies</p>
             </div>
 
@@ -521,7 +521,7 @@ const DashboardSuperAdmin = () => {
                     <tr key={payment.id} className="border-b border-white/5 hover:bg-white dark:bg-[#1f1f1f]/5 transition-all">
                       <td className="py-6">{new Date(payment.createdAt).toLocaleDateString()}</td>
                       <td className="py-6">
-                        <span className="text-white font-black">{payment.company?.name}</span>
+                        <span className="text-gray-900 dark:text-white font-black">{payment.company?.name}</span>
                         <p className="text-[9px] text-gray-500 dark:text-gray-400 font-medium">{payment.description}</p>
                       </td>
                       <td className="py-6 text-brand-accent">{payment.amount.toLocaleString()} FCFA</td>
@@ -544,12 +544,12 @@ const DashboardSuperAdmin = () => {
         ) : (
           <>
             <div className="flex justify-between items-center mb-10">
-              <h2 className="text-3xl font-black text-white tracking-tight">Paramètres Globaux</h2>
+              <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Paramètres Globaux</h2>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="p-8 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-4xl">
-                <h3 className="text-xl font-black text-white mb-6">Contact WhatsApp (Paiements Hors-Ligne)</h3>
+              <div className="p-8 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-4xl">
+                <h3 className="text-xl font-black text-gray-900 dark:text-white mb-6">Contact WhatsApp (Paiements Hors-Ligne)</h3>
                 <p className="text-sm text-gray-400 mb-6">
                   Ces numéros apparaîtront sur la page d'accueil pour les clients souhaitant souscrire en payant en espèces directement au siège ou par mobile money hors plateforme.
                 </p>
@@ -561,7 +561,7 @@ const DashboardSuperAdmin = () => {
                       placeholder="+2250000000000" 
                       value={whatsappContacts[0]}
                       onChange={(e) => setWhatsappContacts([e.target.value, whatsappContacts[1]])}
-                      className="w-full p-4 bg-black/30 border border-white/10 rounded-2xl text-white font-bold focus:ring-2 focus:ring-brand-primary"
+                      className="w-full p-4 bg-black/30 border border-gray-200 dark:border-white/10 rounded-2xl text-white font-bold focus:ring-2 focus:ring-brand-primary"
                     />
                   </div>
                   <div>
@@ -571,7 +571,7 @@ const DashboardSuperAdmin = () => {
                       placeholder="+2250000000000" 
                       value={whatsappContacts[1]}
                       onChange={(e) => setWhatsappContacts([whatsappContacts[0], e.target.value])}
-                      className="w-full p-4 bg-black/30 border border-white/10 rounded-2xl text-white font-bold focus:ring-2 focus:ring-brand-primary"
+                      className="w-full p-4 bg-black/30 border border-gray-200 dark:border-white/10 rounded-2xl text-white font-bold focus:ring-2 focus:ring-brand-primary"
                     />
                   </div>
                   <button 
@@ -592,15 +592,15 @@ const DashboardSuperAdmin = () => {
       <AnimatePresence>
         {isPlanModalOpen && selectedCompany && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-sm w-full shadow-2xl border-white/20">
-              <h3 className="text-3xl font-black text-white mb-8 tracking-tight">Changer le plan</h3>
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-sm w-full shadow-2xl border-gray-200 dark:border-white/20">
+              <h3 className="text-3xl font-black text-gray-900 dark:text-white mb-8 tracking-tight">Changer le plan</h3>
               <div className="space-y-4">
                 {Object.keys(PLAN_LABELS).map(p => (
                   <button 
                     key={p} onClick={() => handleUpdatePlan(p)}
                     className={`w-full p-6 rounded-4xl border-2 text-left transition-all duration-300 ${selectedCompany.plan === p ? 'border-brand-primary bg-brand-primary/10' : 'border-white/5 hover:border-white/20 bg-white dark:bg-[#1f1f1f]/5'}`}
                   >
-                    <p className="font-black text-white text-lg">{PLAN_LABELS[p]}</p>
+                    <p className="font-black text-gray-900 dark:text-white text-lg">{PLAN_LABELS[p]}</p>
                   </button>
                 ))}
               </div>
@@ -614,21 +614,21 @@ const DashboardSuperAdmin = () => {
       <AnimatePresence>
         {isAdminModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-md w-full shadow-2xl border-white/20">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-md w-full shadow-2xl border-gray-200 dark:border-white/20">
               <div className="flex justify-between items-center mb-8">
-                <h3 className="text-3xl font-black text-white tracking-tight">Nouvel Admin</h3>
+                <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Nouvel Admin</h3>
                 <button onClick={() => setIsAdminModalOpen(false)} className="p-2 hover:bg-white dark:bg-[#1f1f1f]/10 rounded-full transition-colors"><X className="w-6 h-6 text-gray-500 dark:text-gray-400" /></button>
               </div>
               <form onSubmit={handleCreateAdmin} className="space-y-6">
                 <div className="grid grid-cols-2 gap-4">
-                  <input required placeholder="Prénom" className="p-5 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                  <input required placeholder="Prénom" className="p-5 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                     value={newAdmin.firstName} onChange={e => setNewAdmin({...newAdmin, firstName: e.target.value})} />
-                  <input required placeholder="Nom" className="p-5 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                  <input required placeholder="Nom" className="p-5 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                     value={newAdmin.lastName} onChange={e => setNewAdmin({...newAdmin, lastName: e.target.value})} />
                 </div>
-                <input required type="email" placeholder="Email professionnel" className="p-5 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                <input required type="email" placeholder="Email professionnel" className="p-5 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                   value={newAdmin.email} onChange={e => setNewAdmin({...newAdmin, email: e.target.value})} />
-                <input required type="password" placeholder="Mot de passe" className="p-5 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
+                <input required type="password" placeholder="Mot de passe" className="p-5 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl focus:ring-2 focus:ring-brand-primary w-full text-gray-900 dark:text-white font-bold"
                   value={newAdmin.password} onChange={e => setNewAdmin({...newAdmin, password: e.target.value})} />
                 <button disabled={adminLoading} className="w-full py-5 bg-brand-primary hover:bg-orange-600 text-white rounded-2xl font-black shadow-xl shadow-brand-primary/20 active:scale-95 transition-all premium-glow uppercase tracking-widest">
                   {adminLoading ? 'Création...' : 'Créer le compte'}
@@ -642,9 +642,9 @@ const DashboardSuperAdmin = () => {
       <AnimatePresence>
         {isLogsModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-4xl w-full max-h-[80vh] overflow-hidden flex flex-col shadow-2xl border-white/20">
+            <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass-card rounded-[3rem] p-10 max-w-4xl w-full max-h-[80vh] overflow-hidden flex flex-col shadow-2xl border-gray-200 dark:border-white/20">
               <div className="flex justify-between items-center mb-8">
-                <h3 className="text-3xl font-black text-white tracking-tight">Logs Système (100 derniers)</h3>
+                <h3 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">Logs Système (100 derniers)</h3>
                 <button onClick={() => setIsLogsModalOpen(false)} className="p-2 hover:bg-white dark:bg-[#1f1f1f]/10 rounded-full transition-colors"><X className="w-6 h-6 text-gray-500 dark:text-gray-400" /></button>
               </div>
               <div className="flex-1 overflow-y-auto space-y-4 pr-4 custom-scrollbar">
@@ -652,7 +652,7 @@ const DashboardSuperAdmin = () => {
                   <p className="text-gray-500 dark:text-gray-400 text-center py-10">Aucun log disponible.</p>
                 ) : (
                   logs.map(log => (
-                    <div key={log.id} className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-2xl">
+                    <div key={log.id} className="p-4 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-2xl">
                       <div className="flex justify-between items-start mb-2">
                         <span className={`px-2 py-1 rounded text-[10px] font-black uppercase ${
                           log.level === 'ERROR' ? 'bg-rose-500/20 text-rose-500' :
@@ -665,7 +665,7 @@ const DashboardSuperAdmin = () => {
                           {new Date(log.createdAt).toLocaleString()}
                         </span>
                       </div>
-                      <p className="text-white font-bold text-sm mb-2">{log.message}</p>
+                      <p className="text-gray-900 dark:text-white font-bold text-sm mb-2">{log.message}</p>
                       {log.source && <p className="text-[10px] text-brand-accent font-black uppercase mb-2">Source: {log.source}</p>}
                       {log.details && (
                         <pre className="text-[10px] bg-black/30 p-3 rounded-lg text-gray-400 overflow-x-auto font-mono">
