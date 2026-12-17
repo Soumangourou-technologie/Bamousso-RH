@@ -186,13 +186,13 @@ const SuperAdminBroadcast = () => {
               <Megaphone className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-black text-white tracking-tight">DIFFUSION & EMAILINGS SAAS</h1>
+              <h1 className="text-2xl font-black text-gray-900 dark:text-white tracking-tight">DIFFUSION & EMAILINGS SAAS</h1>
               <p className="text-sm text-gray-400">Envoyez des annonces, mises à jour et e-mails ciblés à vos entreprises clientes</p>
             </div>
           </div>
 
           {/* Tab Navigation */}
-          <div className="flex items-center gap-2 bg-white dark:bg-[#1f1f1f]/5 border border-white/10 p-1.5 rounded-2xl self-start md:self-auto">
+          <div className="flex items-center gap-2 bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 p-1.5 rounded-2xl self-start md:self-auto">
             <button
               onClick={() => setActiveTab('create')}
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs transition-all ${activeTab === 'create' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/20' : 'text-gray-400 hover:text-white'}`}
@@ -236,12 +236,12 @@ const SuperAdminBroadcast = () => {
         <form onSubmit={handlePreSubmit} className="space-y-6">
           {/* Section 1: Choix des Destinataires */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="glass-card rounded-3xl p-6 space-y-5">
-            <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+            <div className="flex items-center gap-3 border-b border-gray-200 dark:border-white/10 pb-4">
               <div className="w-8 h-8 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400">
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">1. Cible & Destinataires</h3>
+                <h3 className="text-base font-bold text-gray-900 dark:text-white">1. Cible & Destinataires</h3>
                 <p className="text-xs text-gray-400">Sélectionnez les entreprises ou profils qui recevront ce message</p>
               </div>
             </div>
@@ -261,14 +261,14 @@ const SuperAdminBroadcast = () => {
                     key={item.id}
                     type="button"
                     onClick={() => setTargetType(item.id as any)}
-                    className={`p-4 rounded-2xl border text-left transition-all duration-300 flex flex-col justify-between ${isSelected ? 'border-orange-500 bg-orange-500/10 text-white shadow-lg shadow-orange-500/10' : 'border-white/10 bg-white dark:bg-[#1f1f1f]/5 text-gray-400 hover:border-white/20 hover:text-gray-200'}`}
+                    className={`p-4 rounded-2xl border text-left transition-all duration-300 flex flex-col justify-between ${isSelected ? 'border-orange-500 bg-orange-500/10 text-white shadow-lg shadow-orange-500/10' : 'border-gray-200 dark:border-white/10 bg-white dark:bg-[#1f1f1f]/5 text-gray-400 hover:border-white/20 hover:text-gray-200'}`}
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <Icon className={`w-5 h-5 ${isSelected ? 'text-orange-400' : 'text-gray-500 dark:text-gray-400'}`} />
                         {isSelected && <CheckCircle className="w-4 h-4 text-orange-400" />}
                       </div>
-                      <p className="font-bold text-sm text-white mb-1">{item.label}</p>
+                      <p className="font-bold text-sm text-gray-900 dark:text-white mb-1">{item.label}</p>
                       <p className="text-[11px] text-gray-400 leading-tight">{item.desc}</p>
                     </div>
                   </button>
@@ -287,13 +287,13 @@ const SuperAdminBroadcast = () => {
                       placeholder="Rechercher une entreprise ou un gérant..."
                       value={searchCompany}
                       onChange={e => setSearchCompany(e.target.value)}
-                      className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-gray-900 dark:text-white text-xs placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-orange-500/50"
+                      className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-gray-900 dark:text-white text-xs placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-orange-500/50"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={selectAllCompanies}
-                    className="px-3.5 py-2.5 bg-white dark:bg-[#1f1f1f]/5 hover:bg-white dark:bg-[#1f1f1f]/10 text-orange-400 text-xs font-bold rounded-xl border border-white/10 transition-all shrink-0"
+                    className="px-3.5 py-2.5 bg-white dark:bg-[#1f1f1f]/5 hover:bg-white dark:bg-[#1f1f1f]/10 text-orange-400 text-xs font-bold rounded-xl border border-gray-200 dark:border-white/10 transition-all shrink-0"
                   >
                     {selectedCompanyIds.length === companies.length ? 'Tout désélectionner' : 'Tout sélectionner'}
                   </button>
@@ -309,14 +309,14 @@ const SuperAdminBroadcast = () => {
                         className={`p-3 rounded-xl border cursor-pointer transition-all flex items-center justify-between ${isChecked ? 'border-orange-500/50 bg-orange-500/10 text-white' : 'border-white/5 bg-white dark:bg-[#1f1f1f]/5 text-gray-400 hover:border-white/10'}`}
                       >
                         <div className="min-w-0">
-                          <p className="font-bold text-xs text-white truncate">{c.name}</p>
+                          <p className="font-bold text-xs text-gray-900 dark:text-white truncate">{c.name}</p>
                           <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">{c.manager ? `${c.manager.firstName} ${c.manager.lastName} (${c.manager.email})` : 'Aucun gérant'}</p>
                         </div>
                         <input
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => { }}
-                          className="w-4 h-4 rounded bg-white dark:bg-[#1f1f1f]/5 border-white/20 text-orange-500 focus:ring-orange-500/30 shrink-0 ml-2"
+                          className="w-4 h-4 rounded bg-white dark:bg-[#1f1f1f]/5 border-gray-200 dark:border-white/20 text-orange-500 focus:ring-orange-500/30 shrink-0 ml-2"
                         />
                       </div>
                     );
@@ -336,7 +336,7 @@ const SuperAdminBroadcast = () => {
                       key={plan}
                       type="button"
                       onClick={() => setTargetPlan(plan)}
-                      className={`py-3 px-4 rounded-xl border text-sm font-bold transition-all ${targetPlan === plan ? 'border-orange-500 bg-orange-500/10 text-orange-400' : 'border-white/10 bg-white dark:bg-[#1f1f1f]/5 text-gray-400 hover:border-white/20'}`}
+                      className={`py-3 px-4 rounded-xl border text-sm font-bold transition-all ${targetPlan === plan ? 'border-orange-500 bg-orange-500/10 text-orange-400' : 'border-gray-200 dark:border-white/10 bg-white dark:bg-[#1f1f1f]/5 text-gray-400 hover:border-white/20'}`}
                     >
                       {plan === 'KORO' ? 'Kôrô' : plan}
                     </button>
@@ -352,7 +352,7 @@ const SuperAdminBroadcast = () => {
                 <select
                   value={targetRole}
                   onChange={e => setTargetRole(e.target.value)}
-                  className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-orange-500/50"
+                  className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white text-sm focus:outline-none focus:border-orange-500/50"
                 >
                   <option value="ALL" className="bg-gray-900">Tous les rôles (Ensemble du personnel)</option>
                   <option value="COMPANY_ADMIN" className="bg-gray-900">Administrateurs / Dirigeants d'Entreprise uniquement</option>
@@ -366,46 +366,46 @@ const SuperAdminBroadcast = () => {
 
           {/* Section 2: Canaux de diffusion */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="glass-card rounded-3xl p-6 space-y-4">
-            <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+            <div className="flex items-center gap-3 border-b border-gray-200 dark:border-white/10 pb-4">
               <div className="w-8 h-8 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400">
                 <Send className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">2. Canaux de Diffusion</h3>
+                <h3 className="text-base font-bold text-gray-900 dark:text-white">2. Canaux de Diffusion</h3>
                 <p className="text-xs text-gray-400">Choisissez comment les clients recevront ce message</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <label className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all ${sendEmail ? 'border-orange-500/50 bg-orange-500/10 text-white' : 'border-white/10 bg-white dark:bg-[#1f1f1f]/5 text-gray-400'}`}>
+              <label className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all ${sendEmail ? 'border-orange-500/50 bg-orange-500/10 text-white' : 'border-gray-200 dark:border-white/10 bg-white dark:bg-[#1f1f1f]/5 text-gray-400'}`}>
                 <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#1f1f1f]/5 flex items-center justify-center text-orange-400 shrink-0">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div className="flex-1">
-                  <p className="font-bold text-sm text-white">Envoi par E-mail</p>
+                  <p className="font-bold text-sm text-gray-900 dark:text-white">Envoi par E-mail</p>
                   <p className="text-xs text-gray-400">Envoyé directement sur l'adresse e-mail enregistrée</p>
                 </div>
                 <input
                   type="checkbox"
                   checked={sendEmail}
                   onChange={e => setSendEmail(e.target.checked)}
-                  className="w-5 h-5 rounded bg-white dark:bg-[#1f1f1f]/5 border-white/20 text-orange-500 focus:ring-orange-500/30"
+                  className="w-5 h-5 rounded bg-white dark:bg-[#1f1f1f]/5 border-gray-200 dark:border-white/20 text-orange-500 focus:ring-orange-500/30"
                 />
               </label>
 
-              <label className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all ${sendInApp ? 'border-orange-500/50 bg-orange-500/10 text-white' : 'border-white/10 bg-white dark:bg-[#1f1f1f]/5 text-gray-400'}`}>
+              <label className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all ${sendInApp ? 'border-orange-500/50 bg-orange-500/10 text-white' : 'border-gray-200 dark:border-white/10 bg-white dark:bg-[#1f1f1f]/5 text-gray-400'}`}>
                 <div className="w-10 h-10 rounded-xl bg-white dark:bg-[#1f1f1f]/5 flex items-center justify-center text-orange-400 shrink-0">
                   <Bell className="w-5 h-5" />
                 </div>
                 <div className="flex-1">
-                  <p className="font-bold text-sm text-white">Notification In-App</p>
+                  <p className="font-bold text-sm text-gray-900 dark:text-white">Notification In-App</p>
                   <p className="text-xs text-gray-400">Affiché dans le centre de notifications de l'application</p>
                 </div>
                 <input
                   type="checkbox"
                   checked={sendInApp}
                   onChange={e => setSendInApp(e.target.checked)}
-                  className="w-5 h-5 rounded bg-white dark:bg-[#1f1f1f]/5 border-white/20 text-orange-500 focus:ring-orange-500/30"
+                  className="w-5 h-5 rounded bg-white dark:bg-[#1f1f1f]/5 border-gray-200 dark:border-white/20 text-orange-500 focus:ring-orange-500/30"
                 />
               </label>
             </div>
@@ -413,12 +413,12 @@ const SuperAdminBroadcast = () => {
 
           {/* Section 3: Rédiger le Message */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }} className="glass-card rounded-3xl p-6 space-y-4">
-            <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+            <div className="flex items-center gap-3 border-b border-gray-200 dark:border-white/10 pb-4">
               <div className="w-8 h-8 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400">
                 <FileText className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">3. Contenu de la Communication</h3>
+                <h3 className="text-base font-bold text-gray-900 dark:text-white">3. Contenu de la Communication</h3>
                 <p className="text-xs text-gray-400">Rédigez l'objet, le message et joignez un document si nécessaire</p>
               </div>
             </div>
@@ -432,7 +432,7 @@ const SuperAdminBroadcast = () => {
                   placeholder="Ex: 🚀 Mise à jour Bamousso RH : Nouvelle fonctionnalité de Messagerie"
                   value={subject}
                   onChange={e => setSubject(e.target.value)}
-                  className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 text-sm focus:outline-none focus:border-orange-500/50"
+                  className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 text-sm focus:outline-none focus:border-orange-500/50"
                   required
                 />
               </div>
@@ -445,7 +445,7 @@ const SuperAdminBroadcast = () => {
                   placeholder="Bonjour,\n\nNous avons le plaisir de vous informer qu'une nouvelle mise à jour est disponible..."
                   value={message}
                   onChange={e => setMessage(e.target.value)}
-                  className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-xl p-4 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 text-sm focus:outline-none focus:border-orange-500/50 resize-y"
+                  className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-gray-200 dark:border-white/10 rounded-xl p-4 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 text-sm focus:outline-none focus:border-orange-500/50 resize-y"
                   required
                 />
               </div>
@@ -463,10 +463,10 @@ const SuperAdminBroadcast = () => {
                   />
                   <label
                     htmlFor="broadcastAttachment"
-                    className="flex items-center gap-3 p-4 rounded-2xl border border-dashed border-white/20 bg-white dark:bg-[#1f1f1f]/5 cursor-pointer hover:border-orange-500/50 transition-all"
+                    className="flex items-center gap-3 p-4 rounded-2xl border border-dashed border-gray-200 dark:border-white/20 bg-white dark:bg-[#1f1f1f]/5 cursor-pointer hover:border-orange-500/50 transition-all"
                   >
                     <Paperclip className="w-5 h-5 text-orange-400" />
-                    <span className="text-sm text-gray-300 truncate">
+                    <span className="text-sm text-gray-700 dark:text-gray-300 truncate">
                       {attachmentFile ? attachmentFile.name : 'Cliquez pour joindre un document (Guide PDF, Note de version...)'}
                     </span>
                     {attachmentFile && (
@@ -513,12 +513,12 @@ const SuperAdminBroadcast = () => {
             <div className="space-y-4">
               {history.map(item => (
                 <div key={item.id} className="glass-card rounded-2xl p-6 border border-white/5 space-y-3">
-                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-white/10 pb-3">
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-gray-200 dark:border-white/10 pb-3">
                     <div className="flex items-center gap-3">
                       <span className="text-xs font-bold uppercase tracking-wider text-orange-400 bg-orange-500/10 px-3 py-1 rounded-full border border-orange-500/20">
                         {item.targetType === 'ALL' ? 'Toutes les entreprises' : item.targetType === 'SELECTED_COMPANIES' ? `${item.targetCompanyIds.length} entreprise(s)` : item.targetType}
                       </span>
-                      <h3 className="text-base font-bold text-white">{item.subject}</h3>
+                      <h3 className="text-base font-bold text-gray-900 dark:text-white">{item.subject}</h3>
                     </div>
                     <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                       {new Date(item.createdAt).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -564,14 +564,14 @@ const SuperAdminBroadcast = () => {
         {showConfirmModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
             <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.9, opacity: 0 }}
-              className="glass-card bg-gray-900 border border-white/10 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+              className="glass-card bg-white dark:bg-gray-900 border border-gray-200 dark:border-white/10 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
               
-              <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+              <div className="flex items-center gap-3 border-b border-gray-200 dark:border-white/10 pb-4">
                 <div className="w-10 h-10 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400">
                   <Megaphone className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-white">Confirmation de Diffusion</h3>
+                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">Confirmation de Diffusion</h3>
                   <p className="text-xs text-gray-400">Veuillez valider l'envoi de cette communication SaaS.</p>
                 </div>
               </div>
@@ -579,7 +579,7 @@ const SuperAdminBroadcast = () => {
               <div className="space-y-3 text-sm max-h-[60vh] overflow-y-auto pr-1">
                 <div className="bg-white dark:bg-[#1f1f1f]/5 rounded-xl p-3 space-y-1">
                   <p className="text-xs font-bold text-orange-400 uppercase">Cible sélectionnée</p>
-                  <p className="text-white font-medium">
+                  <p className="text-gray-900 dark:text-white font-medium">
                     {targetType === 'ALL' && 'Toutes les entreprises du SaaS'}
                     {targetType === 'SELECTED_COMPANIES' && `${selectedCompanyIds.length} entreprise(s) sélectionnée(s)`}
                     {targetType === 'PLAN_FILTER' && `Clients du forfait ${targetPlan}`}
@@ -589,7 +589,7 @@ const SuperAdminBroadcast = () => {
 
                 <div className="bg-white dark:bg-[#1f1f1f]/5 rounded-xl p-3 space-y-1">
                   <p className="text-xs font-bold text-orange-400 uppercase">Canaux d'envoi</p>
-                  <p className="text-gray-300 text-xs">
+                  <p className="text-gray-700 dark:text-gray-300 text-xs">
                     {sendEmail && '📧 E-mail (via Resend)  '}
                     {sendInApp && '🔔 Notification In-App'}
                   </p>
@@ -597,13 +597,13 @@ const SuperAdminBroadcast = () => {
 
                 <div className="bg-white dark:bg-[#1f1f1f]/5 rounded-xl p-3 space-y-1">
                   <p className="text-xs font-bold text-orange-400 uppercase">Sujet / Objet</p>
-                  <p className="text-white font-medium">{subject}</p>
+                  <p className="text-gray-900 dark:text-white font-medium">{subject}</p>
                 </div>
 
                 {attachmentFile && (
                   <div className="bg-white dark:bg-[#1f1f1f]/5 rounded-xl p-3 space-y-1">
                     <p className="text-xs font-bold text-orange-400 uppercase">Document attaché</p>
-                    <p className="text-xs text-gray-300">📎 {attachmentFile.name} ({(attachmentFile.size / 1024).toFixed(1)} KB)</p>
+                    <p className="text-xs text-gray-700 dark:text-gray-300">📎 {attachmentFile.name} ({(attachmentFile.size / 1024).toFixed(1)} KB)</p>
                   </div>
                 )}
               </div>
