@@ -6,12 +6,13 @@ import { Navigate } from 'react-router-dom';
 import api from '../utils/api';
 import ExpenseList from '../components/accounting/ExpenseList';
 import TransactionList from '../components/accounting/TransactionList';
+import FinancingReportPanel from '../components/accounting/FinancingReportPanel';
 import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 
 const Accounting = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES'>('TRESO');
+  const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES' | 'FNU'>('TRESO');
   const [stats, setStats] = useState({ monthIncome: 0, monthExpense: 0, pendingExpenseReports: 0 });
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
@@ -120,7 +121,7 @@ const Accounting = () => {
       >
         <div>
           <h1 className="text-4xl font-black text-white tracking-tight">Comptabilité</h1>
-          <p className="text-gray-400 font-medium mt-1">Suivi de trésorerie et notes de frais</p>
+          <p className="text-gray-400 font-medium mt-1">Trésorerie, notes de frais et dossiers de financement</p>
         </div>
         <div className="flex items-center gap-3">
           <button onClick={handleExport} className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-6 py-3 rounded-xl font-black text-sm uppercase tracking-widest border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2 transition-all">
@@ -152,7 +153,7 @@ const Accounting = () => {
         </motion.div>
       </div>
 
-      <div className="flex space-x-2 bg-white dark:bg-[#1f1f1f]/5 p-1 rounded-xl w-fit">
+      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#1f1f1f]/5 p-1 rounded-xl w-fit">
         <button
           onClick={() => setActiveTab('TRESO')}
           className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'TRESO' ? 'bg-brand-primary text-white' : 'text-gray-400 hover:text-white'}`}
@@ -168,15 +169,25 @@ const Accounting = () => {
             <span className="bg-red-50 dark:bg-red-500/100 text-white text-[10px] px-2 py-0.5 rounded-full">{stats.pendingExpenseReports}</span>
           )}
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('FNU')}
+          aria-pressed={activeTab === 'FNU'}
+          className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'FNU' ? 'bg-brand-primary text-white' : 'text-gray-400 hover:text-white'}`}
+        >
+          FNU
+        </button>
       </div>
 
-      <motion.div 
+      <motion.div
         key={activeTab}
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
       >
-        {activeTab === 'TRESO' ? <TransactionList refreshTrigger={refreshTrigger} /> : <ExpenseList refreshTrigger={refreshTrigger} />}
+        {activeTab === 'TRESO' && <TransactionList refreshTrigger={refreshTrigger} />}
+        {activeTab === 'EXPENSES' && <ExpenseList refreshTrigger={refreshTrigger} />}
+        {activeTab === 'FNU' && <FinancingReportPanel refreshTrigger={refreshTrigger} />}
       </motion.div>
 
     </div>
