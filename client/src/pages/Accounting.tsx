@@ -4,6 +4,7 @@ import { Wallet, TrendingUp, TrendingDown, Download } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Navigate } from 'react-router-dom';
 import api from '../utils/api';
+import FneSales from '../components/accounting/FneSales';
 import ExpenseList from '../components/accounting/ExpenseList';
 import TransactionList from '../components/accounting/TransactionList';
 import ExcelJS from 'exceljs';
@@ -11,11 +12,13 @@ import { saveAs } from 'file-saver';
 
 const Accounting = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES'>('TRESO');
+  const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES' | 'FNE'>('TRESO');
   const [stats, setStats] = useState({ monthIncome: 0, monthExpense: 0, pendingExpenseReports: 0 });
   const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   const canViewAccounting = ['COMPANY_ADMIN', 'HR_MANAGER', 'COMPTABLE', 'SUPER_ADMIN'].includes(user?.role || '');
+
+  const canIssueFne = user?.role === 'COMPANY_ADMIN' || user?.role === 'COMPTABLE';
 
   const fetchStats = async () => {
     try {
@@ -152,7 +155,7 @@ const Accounting = () => {
         </motion.div>
       </div>
 
-      <div className="flex space-x-2 bg-white dark:bg-[#1f1f1f]/5 p-1 rounded-xl w-fit">
+      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#1f1f1f]/5 p-1 rounded-xl w-fit">
         <button
           onClick={() => setActiveTab('TRESO')}
           className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'TRESO' ? 'bg-brand-primary text-white' : 'text-gray-400 hover:text-white'}`}
@@ -168,6 +171,14 @@ const Accounting = () => {
             <span className="bg-red-50 dark:bg-red-500/100 text-white text-[10px] px-2 py-0.5 rounded-full">{stats.pendingExpenseReports}</span>
           )}
         </button>
+        {canIssueFne && (
+          <button
+            onClick={() => setActiveTab('FNE')}
+            className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'FNE' ? 'bg-brand-primary text-white' : 'text-gray-400 hover:text-white'}`}
+          >
+            FNE
+          </button>
+        )}
       </div>
 
       <motion.div 
@@ -176,7 +187,9 @@ const Accounting = () => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
       >
-        {activeTab === 'TRESO' ? <TransactionList refreshTrigger={refreshTrigger} /> : <ExpenseList refreshTrigger={refreshTrigger} />}
+        {activeTab === 'TRESO' && <TransactionList refreshTrigger={refreshTrigger} />}
+        {activeTab === 'EXPENSES' && <ExpenseList refreshTrigger={refreshTrigger} />}
+        {activeTab === 'FNE' && canIssueFne && <FneSales />}
       </motion.div>
 
     </div>
