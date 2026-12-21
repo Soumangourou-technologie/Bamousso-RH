@@ -1,6 +1,7 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
-import { authenticate } from '../middleware/auth.js';
+import { z } from 'zod';
+import { authenticate, type AuthRequest } from '../middleware/auth.js';
 
 const router = express.Router();
 const prisma = new PrismaClient();
@@ -13,6 +14,48 @@ const checkAccountingAccess = (req: any, res: any, next: any) => {
   }
   next();
 };
+
+const financingPeriod = z.object({ start: z.iso.date(), end: z.iso.date() })
+  .refine(({ start, end }) => start <= end);
+
+router.get('/financing-report', authenticate, checkAccountingAccess, async (req: AuthRequest, res) => {
+  const companyId = req.user?.companyId;
+  if (!companyId) return res.status(403).json({ message: 'Sélectionnez un compte entreprise.' });
+
+  const period = financingPeriod.safeParse(req.query);
+  if (!period.success) return res.status(400).json({ message: 'La période sélectionnée est invalide.' });
+
+  const { start, end } = period.data;
+  const endExclusive = new Date(`${end}T00:00:00Z`);
+  endExclusive.setUTCDate(endExclusive.getUTCDate() + 1);
+  const dates = { gte: new Date(`${start}T00:00:00Z`), lt: endExclusive };
+
+  try {
+    const [company, invoices, transactions] = await prisma.$transaction([
+      prisma.company.findUnique({ where: { id: companyId }, select: { name: true } }),
+      prisma.saleInvoice.findMany({
+        where: { companyId, createdAt: dates },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        select: {
+          invoiceNumber: true, createdAt: true, totalHT: true, totalVAT: true, totalTTC: true,
+          status: true, paymentMethod: true,
+        },
+      }),
+      prisma.companyTransaction.findMany({
+        where: { companyId, date: dates, type: { in: ['INCOME', 'EXPENSE'] } },
+        orderBy: [{ date: 'asc' }, { id: 'asc' }],
+        select: { date: true, title: true, reference: true, category: true, type: true, amount: true },
+      }),
+    ], { isolationLevel: 'RepeatableRead' });
+
+    if (!company) return res.status(404).json({ message: 'Entreprise introuvable.' });
+    res.set('Cache-Control', 'private, no-store');
+    return res.json({ companyName: company.name, start, end, invoices, transactions });
+  } catch (error) {
+    console.error('[accounting] Financing report export failed', error instanceof Error ? error.name : 'UnknownError');
+    return res.status(500).json({ message: 'Impossible de charger le rapport de financement.' });
+  }
+});
 
 // ==========================================
 // --- TRANSACTIONS (FLUX DE TRÉSORERIE) ---
