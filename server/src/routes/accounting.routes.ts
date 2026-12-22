@@ -5,21 +5,44 @@ import { authenticate } from '../middleware/auth.js';
 const router = express.Router();
 const prisma = new PrismaClient();
 
-// Middleware de vérification des droits d'accès à la compta
-const checkAccountingAccess = (req: any, res: any, next: any) => {
-  const allowedRoles = ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_ASSISTANT', 'RH', 'COMPTABLE', 'SUPER_ADMIN'];
-  if (!allowedRoles.includes(req.user.role)) {
-    return res.status(403).json({ message: 'Accès refusé. Rôle non autorisé pour la comptabilité.' });
-  }
-  next();
+// Rôles qui ont d'office accès à toute la comptabilité.
+const ACCOUNTING_ROLES = ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_ASSISTANT', 'RH', 'COMPTABLE', 'SUPER_ADMIN'];
+
+// Permissions accordées par un rôle personnalisé (page « Rôles » de l'entreprise).
+// Avant, seules les fonctions ci-dessus comptaient : un employé à qui l'on donnait
+// « Voir la comptabilité » ou « Valider les notes de frais » était quand même refusé.
+const customPermissions = async (req: any): Promise<string[]> => {
+  if (req.accountingPermissions) return req.accountingPermissions;
+  const dbUser = await prisma.user.findUnique({
+    where: { id: req.user.id },
+    select: { customRole: { select: { permissions: true } } },
+  });
+  req.accountingPermissions = dbUser?.customRole?.permissions ?? [];
+  return req.accountingPermissions;
 };
+
+const hasAccountingRight = async (req: any, anyOf: string[]) =>
+  ACCOUNTING_ROLES.includes(req.user.role) || (await customPermissions(req)).some(p => anyOf.includes(p));
+
+const requireAccounting = (...anyOf: string[]) => async (req: any, res: any, next: any) => {
+  try {
+    if (await hasAccountingRight(req, anyOf)) return next();
+    return res.status(403).json({ message: 'Accès refusé : cette action demande un droit sur la comptabilité.' });
+  } catch {
+    return res.status(500).json({ message: 'Vérification des droits impossible.' });
+  }
+};
+
+const canSeeTreasury = requireAccounting('view_accounting', 'manage_accounting');
+const canWriteTreasury = requireAccounting('manage_accounting');
+const canValidateExpenses = requireAccounting('manage_expenses', 'manage_accounting');
 
 // ==========================================
 // --- TRANSACTIONS (FLUX DE TRÉSORERIE) ---
 // ==========================================
 
 // Obtenir toutes les transactions de l'entreprise
-router.get('/transactions', authenticate, checkAccountingAccess, async (req: any, res: any) => {
+router.get('/transactions', authenticate, canSeeTreasury, async (req: any, res: any) => {
   try {
     const transactions = await prisma.companyTransaction.findMany({
       where: { companyId: req.user.companyId },
@@ -32,7 +55,7 @@ router.get('/transactions', authenticate, checkAccountingAccess, async (req: any
 });
 
 // Ajouter une transaction
-router.post('/transactions', authenticate, checkAccountingAccess, async (req: any, res: any) => {
+router.post('/transactions', authenticate, canWriteTreasury, async (req: any, res: any) => {
   try {
     const { title, amount, type, category, reference, description, date } = req.body;
     
@@ -66,7 +89,7 @@ router.post('/transactions', authenticate, checkAccountingAccess, async (req: an
 router.get('/expenses', authenticate, async (req: any, res: any) => {
   try {
     // Si l'utilisateur est un simple employé, il ne voit que ses notes
-    const isAccounting = ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_ASSISTANT', 'RH', 'COMPTABLE', 'SUPER_ADMIN'].includes(req.user.role);
+    const isAccounting = await hasAccountingRight(req, ['manage_expenses', 'manage_accounting', 'view_accounting']);
     
     const expenses = await prisma.expenseReport.findMany({
       where: { 
@@ -113,7 +136,7 @@ router.post('/expenses', authenticate, async (req: any, res: any) => {
 });
 
 // Mettre à jour le statut d'une note de frais (Comptable/Admin uniquement)
-router.patch('/expenses/:id/status', authenticate, checkAccountingAccess, async (req: any, res: any) => {
+router.patch('/expenses/:id/status', authenticate, canValidateExpenses, async (req: any, res: any) => {
   try {
     const { id } = req.params;
     const { status } = req.body; // APPROVED, REJECTED, PAID
@@ -123,6 +146,15 @@ router.patch('/expenses/:id/status', authenticate, checkAccountingAccess, async 
     });
 
     if (!expense) return res.status(404).json({ message: 'Note de frais introuvable' });
+
+    const allowedNext: Record<string, string[]> = { PENDING: ['APPROVED', 'REJECTED'], APPROVED: ['PAID'] };
+    if (!allowedNext[expense.status]?.includes(status)) {
+      return res.status(400).json({ message: 'Ce changement de statut n\'est pas possible.' });
+    }
+    // Un employé ne valide pas sa propre note de frais (sauf le dirigeant).
+    if (expense.employeeId === req.user.id && !['COMPANY_ADMIN', 'SUPER_ADMIN'].includes(req.user.role)) {
+      return res.status(403).json({ message: 'Vous ne pouvez pas valider votre propre note de frais.' });
+    }
 
     const updatedExpense = await prisma.expenseReport.update({
       where: { id },
@@ -155,11 +187,20 @@ router.patch('/expenses/:id/status', authenticate, checkAccountingAccess, async 
 // ==========================================
 // --- STATISTIQUES (TABLEAU DE BORD)     ---
 // ==========================================
-router.get('/stats', authenticate, checkAccountingAccess, async (req: any, res: any) => {
+router.get('/stats', authenticate, async (req: any, res: any) => {
   try {
     const startOfMonth = new Date();
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
+
+    const seesTreasury = await hasAccountingRight(req, ['view_accounting', 'manage_accounting']);
+    const seesAllExpenses = await hasAccountingRight(req, ['manage_expenses', 'manage_accounting', 'view_accounting']);
+    if (!seesTreasury) {
+      const pendingExpenseReports = await prisma.expenseReport.count({
+        where: { companyId: req.user.companyId, status: 'PENDING', ...(seesAllExpenses ? {} : { employeeId: req.user.id }) },
+      });
+      return res.json({ monthIncome: 0, monthExpense: 0, pendingExpenseReports, canSeeTreasury: false, canValidateExpenses: seesAllExpenses });
+    }
 
     // Entrées du mois
     const incomes = await prisma.companyTransaction.aggregate({
@@ -192,7 +233,9 @@ router.get('/stats', authenticate, checkAccountingAccess, async (req: any, res: 
     res.json({
       monthIncome: incomes._sum.amount || 0,
       monthExpense: expenses._sum.amount || 0,
-      pendingExpenseReports: pendingExpenses
+      pendingExpenseReports: pendingExpenses,
+      canSeeTreasury: true,
+      canValidateExpenses: true,
     });
   } catch (error) {
     res.status(500).json({ message: 'Erreur lors de la récupération des statistiques', error });

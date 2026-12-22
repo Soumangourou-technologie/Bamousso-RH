@@ -63,12 +63,27 @@ import { Toaster } from 'react-hot-toast';
 
 import { Capacitor } from '@capacitor/core';
 import SplashMobile from './components/SplashMobile';
+import { useAuth } from './context/AuthContext';
+import { accountHome } from './utils/navigation';
+import type { ReactNode } from 'react';
+
+// Une personne déjà connectée qui ouvre l'accueil ou une page d'inscription
+// arrive directement dans son espace. Pendant la vérification de la session,
+// on évite d'afficher brièvement l'accueil si une session était connue.
+const GuestOnly = ({ children, allowPersonal = false }: { children: ReactNode; allowPersonal?: boolean }) => {
+  const { user, isLoading } = useAuth();
+  if (user && !(allowPersonal && user.role === 'PERSONAL')) return <Navigate to={accountHome(user.role)} replace />;
+  if (isLoading && localStorage.getItem('user')) {
+    return <div role="status" className="min-h-screen grid place-items-center bg-surface-base text-text-secondary font-semibold">Ouverture de votre espace…</div>;
+  }
+  return <>{children}</>;
+};
 
 const RootRoute = () => {
   if (Capacitor.isNativePlatform()) {
     return <SplashMobile />;
   }
-  return <Landing />;
+  return <GuestOnly><Landing /></GuestOnly>;
 };
 
 function App() {
@@ -89,8 +104,8 @@ function App() {
               <Route path="/certificat" element={<CertificateVerification />} />
               <Route path="/certificat/:code" element={<CertificateVerification />} />
               <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<AccountChoice />} />
-              <Route path="/register/entreprise" element={<Register />} />
+              <Route path="/register" element={<GuestOnly><AccountChoice /></GuestOnly>} />
+              <Route path="/register/entreprise" element={<GuestOnly allowPersonal><Register /></GuestOnly>} />
               <Route path="/register/personnel" element={<PersonalRegistration />} />
               <Route path="/emploi" element={<JobsPage />} />
               <Route element={<ProtectedRoute allowedRoles={['PERSONAL']} allowPersonal />}>
@@ -145,7 +160,6 @@ function App() {
                   <Route element={<ProtectedRoute allowedRoles={['COMPANY_ADMIN', 'HR_MANAGER', 'HR_ASSISTANT', 'RH']} />}>
                     <Route path="/employees" element={<Employees />} />
                     <Route path="/departments" element={<Departments />} />
-                    <Route path="/settings" element={<Settings />} />
                     <Route path="/work-schedules" element={<WorkSchedules />} />
                   </Route>
 
@@ -161,6 +175,8 @@ function App() {
                   <Route path="/explanations" element={<Explanations />} />
                   <Route path="/salaries" element={<Salaries />} />
                   <Route path="/accounting" element={<Accounting />} />
+                  {/* Ouvert à tout salarié : la page n'affiche les réglages d'entreprise qu'au dirigeant. */}
+                  <Route path="/settings" element={<Settings />} />
                   <Route path="/conflicts" element={<Conflicts />} />
                   <Route path="/missions/:type" element={<Missions />} />
 

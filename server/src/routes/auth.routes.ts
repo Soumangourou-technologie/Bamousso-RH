@@ -11,6 +11,7 @@ import {
   resetPassword,
   getCurrentUser,
   logout,
+  changeOwnPassword,
 } from "../controllers/auth.controller.js";
 import { authenticateAccount } from "../middleware/auth.js";
 
@@ -32,6 +33,9 @@ router.post("/login", loginLimiter, login);
 
 // Route pour la déconnexion
 router.post("/logout", authenticateAccount, logout);
+
+// Changer son propre mot de passe (ancien mot de passe exigé)
+router.post("/change-password", strictLimiter, authenticateAccount, changeOwnPassword);
 
 // Mot de passe oublié
 router.post("/forgot-password", strictLimiter, forgotPassword);

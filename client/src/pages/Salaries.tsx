@@ -237,18 +237,19 @@ const Salaries = () => {
           </button>
         </div>
         
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
+        {/* Sur mobile, le tableau défile horizontalement au lieu d'écraser ses colonnes. */}
+        <div className="overflow-x-auto -mx-2 px-2 pb-2 custom-scrollbar">
+          <table className="w-full min-w-[880px] text-left">
             <thead>
               <tr className="border-b border-white/5">
-                <th className="pb-6 text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em]">Période</th>
-                <th className="pb-6 text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em]">Employé</th>
-                <th className="pb-6 text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em]">Mode</th>
-                <th className="pb-6 text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-right">Tps Travaillé</th>
-                <th className="pb-6 text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-right">Congés (P/NP)</th>
-                <th className="pb-6 text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-right">Net à payer</th>
-                <th className="pb-6 text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-center">Statut</th>
-                <th className="pb-6 text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-right">Actions</th>
+                <th className="pb-6 pr-4 whitespace-nowrap text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em]">Période</th>
+                <th className="pb-6 pr-4 whitespace-nowrap text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em]">Employé</th>
+                <th className="pb-6 pr-4 whitespace-nowrap text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em]">Mode</th>
+                <th className="pb-6 pr-4 whitespace-nowrap text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-right">Tps Travaillé</th>
+                <th className="pb-6 pr-4 whitespace-nowrap text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-right">Congés (P/NP)</th>
+                <th className="pb-6 pr-4 whitespace-nowrap text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-right">Net à payer</th>
+                <th className="pb-6 pr-4 whitespace-nowrap text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-center">Statut</th>
+                <th className="pb-6 pr-4 whitespace-nowrap text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-[0.2em] text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">

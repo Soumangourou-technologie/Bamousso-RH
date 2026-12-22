@@ -14,6 +14,9 @@ const SettingsPage = () => {
   const [message, setMessage] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [passwordOk, setPasswordOk] = useState(false);
+  const isCompanyAdmin = user?.role === 'COMPANY_ADMIN';
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isPasswordSaving, setIsPasswordSaving] = useState(false);
@@ -60,11 +63,13 @@ const SettingsPage = () => {
     e.preventDefault();
     if (!user) return;
     if (newPassword !== confirmPassword) {
+      setPasswordOk(false);
       setPasswordMessage("Les mots de passe ne correspondent pas.");
       return;
     }
-    if (newPassword.length < 6) {
-      setPasswordMessage("Le mot de passe doit contenir au moins 6 caractères.");
+    if (newPassword.length < 8) {
+      setPasswordOk(false);
+      setPasswordMessage("Le mot de passe doit contenir au moins 8 caractères.");
       return;
     }
 
@@ -72,13 +77,17 @@ const SettingsPage = () => {
     setPasswordMessage('');
 
     try {
-      await api.put(`/employees/${user.id}/password`, { password: newPassword });
-      setPasswordMessage("Mot de passe mis à jour avec succès !");
+      // Route ouverte à tout compte connecté (l'ancienne était réservée aux administrateurs).
+      const res = await api.post('/auth/change-password', { currentPassword, newPassword });
+      setPasswordOk(true);
+      setPasswordMessage(res.data?.message ?? 'Mot de passe modifié.');
+      setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (error: any) {
       console.error('Error updating password', error);
       const msg = error.response?.data?.message || 'Erreur lors de la mise à jour du mot de passe.';
+      setPasswordOk(false);
       setPasswordMessage(msg);
     } finally {
       setIsPasswordSaving(false);
@@ -110,12 +119,12 @@ const SettingsPage = () => {
     <div className="space-y-8 max-w-4xl mx-auto pb-12">
       <div>
         <h1 className="text-3xl font-extrabold text-gray-900 dark:text-white flex items-center gap-3">
-          <SettingsIcon className="w-8 h-8 text-orange-500" /> Paramètres de l'Entreprise
+          <SettingsIcon className="w-8 h-8 text-orange-500" /> {isCompanyAdmin ? "Paramètres de l'entreprise" : 'Mon compte'}
         </h1>
-        <p className="text-gray-500 mt-1">Personnalisez l'expérience Bamousso pour vos collaborateurs.</p>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">{isCompanyAdmin ? "Personnalisez l'expérience Bamousso pour vos collaborateurs." : 'Gérez la sécurité de votre compte.'}</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      {isCompanyAdmin && <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         {/* Section Logo */}
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
@@ -213,7 +222,7 @@ const SettingsPage = () => {
             </p>
           </div>
         </motion.div>
-      </div>
+      </div>}
 
       {/* Section Sécurité */}
       <motion.div 
@@ -229,35 +238,51 @@ const SettingsPage = () => {
         <form onSubmit={handleUpdatePassword} className="space-y-6">
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Nouveau mot de passe</label>
-              <input 
-                type="password" 
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full p-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-brand-primary"
-                placeholder="Minimum 6 caractères"
+              <label htmlFor="current-password" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Mot de passe actuel</label>
+              <input
+                id="current-password"
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="w-full p-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-brand-primary text-gray-900 dark:text-white"
+                placeholder="Par exemple celui reçu de votre employeur"
               />
             </div>
             <div>
-              <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Confirmer le mot de passe</label>
+              <label htmlFor="new-password" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Nouveau mot de passe</label>
               <input 
+                id="new-password"
+                autoComplete="new-password"
+                type="password" 
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="w-full p-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-brand-primary text-gray-900 dark:text-white"
+                placeholder="Minimum 8 caractères"
+              />
+            </div>
+            <div>
+              <label htmlFor="confirm-password" className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-1">Confirmer le nouveau mot de passe</label>
+              <input 
+                id="confirm-password"
+                autoComplete="new-password"
                 type="password" 
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full p-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-brand-primary"
+                className="w-full p-3 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-brand-primary text-gray-900 dark:text-white"
                 placeholder="Répétez le mot de passe"
               />
             </div>
 
             {passwordMessage && (
-              <div className={`p-3 rounded-xl text-xs font-bold uppercase tracking-wider ${passwordMessage.includes('Erreur') || passwordMessage.includes('correspondent') || passwordMessage.includes('caractères') ? 'bg-red-500/10 text-red-500' : 'bg-green-500/10 text-green-500'}`}>
+              <div role={passwordOk ? 'status' : 'alert'} className={`p-3 rounded-xl text-sm font-bold ${passwordOk ? 'bg-green-500/10 text-green-700 dark:text-green-400' : 'bg-red-500/10 text-red-700 dark:text-red-400'}`}>
                 {passwordMessage}
               </div>
             )}
 
             <button 
               type="submit" 
-              disabled={isPasswordSaving || !newPassword || !confirmPassword}
+              disabled={isPasswordSaving || !currentPassword || !newPassword || !confirmPassword}
               className="w-full flex items-center justify-center gap-2 bg-gray-900 dark:bg-gray-700 text-white px-6 py-3.5 rounded-2xl font-black shadow-lg hover:bg-gray-800 dark:hover:bg-gray-600 transition-all disabled:opacity-30"
             >
               {isPasswordSaving ? 'Mise à jour...' : <><Save className="w-5 h-5" /> Mettre à jour le mot de passe</>}

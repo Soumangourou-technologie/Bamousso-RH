@@ -344,3 +344,45 @@ export const logout = catchAsync(async (req: any, res: Response) => {
   
   res.json({ success: true, message: "Déconnecté avec succès" });
 });
+
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8, "Le nouveau mot de passe doit contenir au moins 8 caractères.").max(128),
+});
+
+/**
+ * Changement de son propre mot de passe (tout compte connecté, employé compris).
+ * Exige l'ancien mot de passe ; les autres sessions sont fermées et celle-ci est renouvelée.
+ */
+export const changeOwnPassword = catchAsync(async (req: Request, res: Response) => {
+  const parsed = changePasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ message: parsed.error.issues[0]?.message ?? "Données invalides." });
+  }
+  const userId = (req as any).user?.id as string | undefined;
+  if (!userId) return res.status(401).json({ message: "Session expirée. Reconnectez-vous." });
+
+  const user = await prisma.user.findUnique({ where: { id: userId }, include: { customRole: true } });
+  if (!user) return res.status(401).json({ message: "Session expirée. Reconnectez-vous." });
+
+  const { currentPassword, newPassword } = parsed.data;
+  if (!(await bcrypt.compare(currentPassword, user.password))) {
+    return res.status(400).json({ message: "Le mot de passe actuel est incorrect." });
+  }
+  if (await bcrypt.compare(newPassword, user.password)) {
+    return res.status(400).json({ message: "Choisissez un mot de passe différent de l'actuel." });
+  }
+
+  const updated = await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      password: await bcrypt.hash(newPassword, 10),
+      tokenVersion: { increment: 1 },
+      passwordResetToken: null,
+      passwordResetExpiresAt: null,
+    },
+    include: { customRole: true },
+  });
+  issueSession(res, updated);
+  res.json({ message: "Mot de passe modifié. Vos autres appareils ont été déconnectés." });
+});
