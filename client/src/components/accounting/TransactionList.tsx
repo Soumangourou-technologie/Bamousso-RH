@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
-import { Plus, TrendingUp, TrendingDown } from 'lucide-react';
+import { useState, useEffect, type FormEvent } from 'react';
+import { Plus, TrendingUp, TrendingDown, X, Landmark } from 'lucide-react';
+import toast from 'react-hot-toast';
 import api from '../../utils/api';
+import './accounting.css';
 
 export interface CompanyTransaction {
   id: string;
@@ -12,19 +14,29 @@ export interface CompanyTransaction {
   reference?: string;
 }
 
-const TransactionList = ({ refreshTrigger }: { refreshTrigger?: number }) => {
+const INCOME = 'var(--chromatic-success, #2f6b55)';
+const EXPENSE = 'var(--chromatic-error, #c0392b)';
+const emptyForm = { title: '', amount: '', type: 'INCOME', category: 'Vente', reference: '' };
+const money = (value: number) => `${Number(value || 0).toLocaleString('fr-FR')} FCFA`;
+const errorMessage = (error: any, fallback: string) => error?.response?.data?.message ?? fallback;
+
+const TransactionList = ({ refreshTrigger, onChange }: { refreshTrigger?: number; onChange?: () => void }) => {
   const [transactions, setTransactions] = useState<CompanyTransaction[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
+  const [loadError, setLoadError] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [formData, setFormData] = useState({ title: '', amount: '', type: 'INCOME', category: 'VENTE', reference: '' });
+  const [formData, setFormData] = useState(emptyForm);
+  const [confirming, setConfirming] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [flashId, setFlashId] = useState<string>();
 
   const fetchTransactions = async () => {
     try {
       const res = await api.get('/accounting/transactions');
-      setTransactions(res.data);
+      setTransactions(Array.isArray(res.data) ? res.data : []);
+      setLoadError('');
     } catch (error) {
-      console.error('Error fetching transactions', error);
+      setLoadError(errorMessage(error, 'Impossible de charger le registre.'));
     } finally {
       setIsLoading(false);
     }
@@ -34,101 +46,120 @@ const TransactionList = ({ refreshTrigger }: { refreshTrigger?: number }) => {
     void fetchTransactions();
   }, [refreshTrigger]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!window.confirm("Êtes-vous sûr de vouloir enregistrer cette opération ?\n(Cliquez sur Annuler pour retourner au formulaire et la modifier)")) {
-      return;
-    }
-    if (!window.confirm("⚠️ ATTENTION : Une fois validée, cette opération ne pourra plus être modifiée ni supprimée par le comptable.\n\nÊtes-vous absolument sûr de valider définitivement ?")) {
-      return;
-    }
+  const askConfirm = (event: FormEvent) => {
+    event.preventDefault();
+    setConfirming(true);
+  };
+
+  const submit = async () => {
+    setSaving(true);
     try {
-      await api.post('/accounting/transactions', formData);
+      const res = await api.post('/accounting/transactions', formData);
+      if (res.data?.id) {
+        setTransactions(list => [res.data, ...list.filter(item => item.id !== res.data.id)]);
+        setFlashId(res.data.id);
+      }
+      setFormData(emptyForm);
+      setConfirming(false);
       setIsFormOpen(false);
-      setFormData({ title: '', amount: '', type: 'INCOME', category: 'VENTE', reference: '' });
+      toast.success('Opération enregistrée.');
+      onChange?.();
       void fetchTransactions();
     } catch (error) {
-      alert("Erreur lors de l'ajout de la transaction");
+      toast.error(errorMessage(error, "L'opération n'a pas pu être enregistrée."));
+    } finally {
+      setSaving(false);
     }
   };
 
-  if (isLoading) return <div className="text-white text-center py-10">Chargement...</div>;
+  const isIncome = formData.type === 'INCOME';
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-black text-white">Registre de Trésorerie</h2>
-        <button 
-          onClick={() => setIsFormOpen(!isFormOpen)}
-          className="bg-brand-primary text-white px-4 py-2 rounded-xl font-bold flex items-center gap-2 hover:opacity-90"
-        >
-          {isFormOpen ? 'Annuler' : <><Plus className="w-4 h-4" /> Nouvelle Entrée</>}
-        </button>
-      </div>
-
-      {isFormOpen && (
-        <form onSubmit={handleSubmit} className="glass-card p-6 rounded-2xl border border-white/5 space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-bold text-gray-400 mb-1">Type</label>
-              <select value={formData.type} onChange={e => setFormData({...formData, type: e.target.value as any})} className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-lg p-2 text-gray-900 dark:text-white">
-                <option value="INCOME">Entrée (Revenu)</option>
-                <option value="EXPENSE">Sortie (Dépense)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-gray-400 mb-1">Motif</label>
-              <input type="text" required value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-lg p-2 text-gray-900 dark:text-white" />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-gray-400 mb-1">Montant (FCFA)</label>
-              <input type="number" required value={formData.amount} onChange={e => setFormData({...formData, amount: e.target.value})} className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-lg p-2 text-gray-900 dark:text-white" />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-gray-400 mb-1">Catégorie</label>
-              <input type="text" required value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} placeholder="ex: Loyer, Vente, Achat matériel" className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-lg p-2 text-gray-900 dark:text-white" />
-            </div>
-            <div>
-              <label className="block text-sm font-bold text-gray-400 mb-1">Référence (Optionnel)</label>
-              <input type="text" value={formData.reference} onChange={e => setFormData({...formData, reference: e.target.value})} placeholder="N° Facture" className="w-full bg-white dark:bg-[#1f1f1f]/5 border border-white/10 rounded-lg p-2 text-gray-900 dark:text-white" />
-            </div>
+    <section className="bm-acc-panel" aria-labelledby="bm-treso-title">
+      <div className="bm-acc" style={{ gap: 18 }}>
+        <div className="bm-acc-head">
+          <div>
+            <h2 id="bm-treso-title">Registre de trésorerie</h2>
+            <p className="bm-acc-sub">Toutes les entrées et sorties d'argent de l'entreprise.</p>
           </div>
-          <button type="submit" className="bg-emerald-500 text-white px-4 py-2 rounded-xl font-bold">Enregistrer</button>
-        </form>
-      )}
+          <button type="button" className={`bm-acc-btn${isFormOpen ? ' is-ghost' : ''}`}
+            onClick={() => { setIsFormOpen(open => !open); setConfirming(false); }}>
+            {isFormOpen ? <><X size={16} /> Annuler</> : <><Plus size={16} /> Nouvelle opération</>}
+          </button>
+        </div>
 
-      <div className="glass-card p-6 rounded-2xl border border-white/5 overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="border-b border-white/5 text-gray-400 text-sm">
-              <th className="pb-4">Date</th>
-              <th className="pb-4">Opération</th>
-              <th className="pb-4">Catégorie</th>
-              <th className="pb-4 text-right">Montant</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-white/5">
-            {transactions.map(tx => (
-              <tr key={tx.id} className="text-gray-900 dark:text-white hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-                <td className="py-4 text-gray-500 dark:text-gray-400">{new Date(tx.date).toLocaleDateString('fr-FR')}</td>
-                <td className="py-4">
-                  <div className="font-bold flex items-center gap-2">
-                    {tx.type === 'INCOME' ? <TrendingUp className="w-4 h-4 text-emerald-500 dark:text-emerald-400"/> : <TrendingDown className="w-4 h-4 text-red-500 dark:text-red-400"/>}
-                    {tx.title}
+        {isFormOpen && (
+          <form className="bm-acc-form" onSubmit={askConfirm}>
+            <fieldset disabled={saving || confirming} className="bm-acc-grid" style={{ border: 0, padding: 0, margin: 0 }}>
+              <label>Type
+                <select value={formData.type} onChange={e => setFormData({ ...formData, type: e.target.value })}>
+                  <option value="INCOME">Entrée (recette)</option>
+                  <option value="EXPENSE">Sortie (dépense)</option>
+                </select>
+              </label>
+              <label>Motif
+                <input required maxLength={140} value={formData.title} placeholder="ex. Vente boutique"
+                  onChange={e => setFormData({ ...formData, title: e.target.value })} />
+              </label>
+              <label>Montant (FCFA)
+                <input required type="number" inputMode="numeric" min={1} value={formData.amount}
+                  onChange={e => setFormData({ ...formData, amount: e.target.value })} />
+              </label>
+              <label>Catégorie
+                <input required maxLength={60} list="bm-treso-categories" value={formData.category}
+                  onChange={e => setFormData({ ...formData, category: e.target.value })} />
+                <datalist id="bm-treso-categories">
+                  {['Vente', 'Prestation', 'Loyer', 'Salaire', 'Achat matériel', 'Transport', 'Impôts et taxes', 'Autre'].map(c => <option key={c} value={c} />)}
+                </datalist>
+              </label>
+              <label>Référence (facultatif)
+                <input maxLength={80} value={formData.reference} placeholder="N° de facture ou de reçu"
+                  onChange={e => setFormData({ ...formData, reference: e.target.value })} />
+              </label>
+            </fieldset>
+            {confirming ? (
+              <div className="bm-acc-confirm" role="alertdialog" aria-label="Confirmer l'opération">
+                <p>Enregistrer {isIncome ? 'une entrée' : 'une sortie'} de {money(Number(formData.amount))} pour « {formData.title} » ? Elle ne pourra plus être modifiée ni supprimée.</p>
+                <div className="bm-acc-actions">
+                  <button type="button" className="bm-acc-btn" disabled={saving} onClick={() => void submit()}>{saving ? 'Enregistrement…' : 'Oui, enregistrer'}</button>
+                  <button type="button" className="bm-acc-btn is-ghost" disabled={saving} onClick={() => setConfirming(false)}>Modifier</button>
+                </div>
+              </div>
+            ) : (
+              <div className="bm-acc-actions"><button type="submit" className="bm-acc-btn">Vérifier et enregistrer</button></div>
+            )}
+          </form>
+        )}
+
+        {isLoading && <p role="status" className="bm-acc-sub">Chargement du registre…</p>}
+        {loadError && <p role="alert" className="bm-acc-sub">{loadError} <button type="button" className="bm-acc-link" onClick={() => void fetchTransactions()}>Réessayer</button></p>}
+
+        {!isLoading && !loadError && (transactions.length === 0 ? (
+          <div className="bm-acc-empty"><Landmark size={32} /><span>Aucune opération enregistrée pour l'instant.</span></div>
+        ) : (
+          <ul className="bm-acc-list">
+            {transactions.map(tx => {
+              const income = tx.type === 'INCOME';
+              const Icon = income ? TrendingUp : TrendingDown;
+              return (
+                <li key={tx.id} className={`bm-acc-row${flashId === tx.id ? ' bm-acc-flash' : ''}`} style={{ ['--tone' as string]: income ? INCOME : EXPENSE }}>
+                  <span className="bm-acc-icon" aria-hidden="true"><Icon size={20} /></span>
+                  <div className="bm-acc-main">
+                    <strong>{tx.title}</strong>
+                    <span className="bm-acc-meta">
+                      <span>{new Date(tx.date).toLocaleDateString('fr-FR')}</span>
+                      <span className="bm-acc-chip">{tx.category}</span>
+                      {tx.reference && <span>Réf. {tx.reference}</span>}
+                    </span>
                   </div>
-                  {tx.reference && <div className="text-xs text-gray-500 dark:text-gray-400">Réf: {tx.reference}</div>}
-                </td>
-                <td className="py-4"><span className="bg-gray-100 dark:bg-white/10 text-gray-700 dark:text-gray-300 px-2 py-1 rounded text-xs font-bold">{tx.category}</span></td>
-                <td className={`py-4 text-right font-black ${tx.type === 'INCOME' ? 'text-emerald-500 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}`}>
-                  {tx.type === 'INCOME' ? '+' : '-'}{tx.amount.toLocaleString()} FCFA
-                </td>
-              </tr>
-            ))}
-            {transactions.length === 0 && <tr><td colSpan={4} className="py-10 text-center text-gray-500 dark:text-gray-400">Aucune transaction</td></tr>}
-          </tbody>
-        </table>
+                  <span className="bm-acc-amount"><span className="sr-only">{income ? 'Entrée' : 'Sortie'} </span>{income ? '+' : '−'}{money(tx.amount)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
       </div>
-    </div>
+    </section>
   );
 };
 

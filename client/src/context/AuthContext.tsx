@@ -26,6 +26,7 @@ interface User {
     | 'RH';
   firstName: string;
   lastName: string;
+  avatarUrl?: string | null;
   companyId?: string;
   status?: 'INVITED' | 'ACTIVE' | 'INACTIVE';
   permissions: string[];

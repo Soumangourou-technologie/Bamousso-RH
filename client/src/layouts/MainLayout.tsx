@@ -59,7 +59,7 @@ const MainLayout = () => {
         </header>
 
         {/* Zone de contenu principal - scrollable */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 min-w-0 pb-24 md:pb-8">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8 min-w-0 pb-[calc(7.5rem+env(safe-area-inset-bottom,0px))] md:pb-8">
           <div className="max-w-7xl mx-auto">
             <Outlet />
           </div>

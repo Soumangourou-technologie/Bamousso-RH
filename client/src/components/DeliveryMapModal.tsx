@@ -5,6 +5,7 @@ import { X, RefreshCw } from 'lucide-react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { mapTiles } from '../utils/mapTiles';
 import api from '../utils/api';
 
 // Fix for default Leaflet marker icons not loading in React
@@ -140,10 +141,7 @@ const DeliveryMapModal = ({ onClose }: DeliveryMapModalProps) => {
           )}
           <style>{pulseStyles}</style>
           <MapContainer center={center} zoom={13} className="w-full h-full z-0">
-            <TileLayer
-              attribution='&copy; <a href="https://www.mapbox.com/about/maps/">Mapbox</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url={`https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}@2x?access_token=${import.meta.env.VITE_MAPBOX_TOKEN}`}
-            />
+            <TileLayer url={mapTiles.url} attribution={mapTiles.attribution} maxZoom={mapTiles.maxZoom} />
             {activeLivreurs.map((l) => (
               <Marker 
                 key={l.id} 

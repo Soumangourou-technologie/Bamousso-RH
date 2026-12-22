@@ -1,4 +1,5 @@
 import { useAuth } from '../context/AuthContext';
+import UserAvatar from './UserAvatar';
 import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationContext';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -92,7 +93,10 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
     user.role === 'RH' || 
     user.role === 'COMPTABLE' || 
     user.permissions?.includes('view_accounting') ||
-    user.permissions?.includes('manage_accounting');
+    user.permissions?.includes('manage_accounting') ||
+    user.permissions?.includes('manage_expenses');
+  // Tout salarié d'une entreprise peut déclarer ses notes de frais.
+  const canFileExpenses = Boolean(user.companyId);
 
   const isSuperAdmin = user.role === 'SUPER_ADMIN';
 
@@ -250,10 +254,10 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                     </Link>
                   )}
 
-                  {!isSuperAdmin && canViewAccounting && (
+                  {!isSuperAdmin && (canViewAccounting || canFileExpenses) && (
                     <Link to="/accounting" className={`flex items-center gap-3 p-3.5 rounded-2xl transition-all duration-300 font-bold text-sm ${location.pathname === '/accounting' ? 'bg-brand-primary text-white shadow-lg shadow-brand-primary/20 scale-[1.02]' : 'hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}>
                       <Wallet className="w-5 h-5" />
-                      Comptabilité
+                      {canViewAccounting ? 'Comptabilité' : 'Notes de frais'}
                     </Link>
                   )}
                 </>
@@ -345,6 +349,15 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                 </Link>
               )}
             </>
+          ) : user.companyId ? (
+            // Chaque salarié peut changer son mot de passe depuis « Mon compte ».
+            <Link
+              to="/settings"
+              className={`flex items-center gap-3 p-3.5 rounded-2xl transition-all duration-300 font-bold text-sm ${location.pathname === '/settings' ? 'bg-brand-primary text-white shadow-lg shadow-brand-primary/20 scale-[1.02]' : 'hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}
+            >
+              <SettingsIcon className="w-5 h-5" />
+              Mon compte
+            </Link>
           ) : null}
         </nav>
 
@@ -358,9 +371,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           </button>
 
           <div className="flex items-center gap-3 p-3 glass-card rounded-2xl">
-              <div className="w-10 h-10 rounded-full bg-linear-to-br from-brand-primary to-brand-accent flex items-center justify-center text-white shrink-0 shadow-lg">
-                  <span className="font-black text-lg">{user.firstName[0]}{user.lastName[0]}</span>
-              </div>
+              <UserAvatar firstName={user.firstName} lastName={user.lastName} avatarUrl={user.avatarUrl} size={40} />
               <div className="min-w-0">
                   <p className="font-bold text-sm text-gray-900 dark:text-white truncate">{user.firstName} {user.lastName}</p>
                   <p className="text-[10px] text-gray-400 truncate uppercase tracking-wider font-bold">{user.email}</p>

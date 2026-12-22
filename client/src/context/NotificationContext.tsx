@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { supabase } from '../utils/supabase';
 import { useAuth } from './AuthContext';
 import api from '../utils/api';
@@ -55,10 +55,20 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     });
   };
 
+  // Identifiants déjà vus : une notification nouvelle déclenche le rafraîchissement
+  // des données de la page ouverte, sans que l'utilisateur ait à recharger.
+  const seenIds = useRef<Set<string> | null>(null);
+
   const fetchNotifications = useCallback(async () => {
     if (!user?.id || user.role === 'PERSONAL') return;
     try {
       const response = await api.get('/notifications');
+      const list: AppNotification[] = Array.isArray(response.data) ? response.data : [];
+      const previous = seenIds.current;
+      seenIds.current = new Set(list.map(n => n.id));
+      if (previous && list.some(n => !n.read && !previous.has(n.id))) {
+        window.dispatchEvent(new Event('app:refresh'));
+      }
       setNotifications(response.data);
       setUnreadCount(response.data.filter((n: AppNotification) => !n.read).length);
       calculateBadgeCounts(response.data);
@@ -71,12 +81,24 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (!user?.id || user.role === 'PERSONAL') return;
 
     // Fetch initial notifications
+    seenIds.current = null;
     fetchNotifications();
 
-    // Polling fallback
-    const interval = setInterval(fetchNotifications, 30000);
+    // Relecture régulière, et immédiate quand l'utilisateur revient sur l'onglet ou l'application.
+    const interval = setInterval(() => {
+      if (document.visibilityState === 'visible') void fetchNotifications();
+    }, 20000);
+    const onVisible = () => { if (document.visibilityState === 'visible') void fetchNotifications(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    const stopPolling = () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
 
-    if (!supabase) return;
+    // Sans temps réel configuré, on garde la relecture régulière (le minuteur était auparavant jamais arrêté).
+    if (!supabase) return stopPolling;
 
     // Supabase Realtime
     const channelName = user.companyId 
@@ -106,6 +128,8 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
             return updated;
           });
           setUnreadCount(prev => prev + 1);
+          seenIds.current?.add(newNotif.id);
+          window.dispatchEvent(new Event('app:refresh'));
           
           // Browser Notification
           if ('Notification' in window && window.Notification.permission === 'granted') {
@@ -116,7 +140,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       .subscribe();
 
     return () => {
-      clearInterval(interval);
+      stopPolling();
       void supabase.removeChannel(channel);
     };
   }, [user?.id, user?.companyId, user?.role, fetchNotifications]);

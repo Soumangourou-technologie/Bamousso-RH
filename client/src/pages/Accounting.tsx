@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Wallet, TrendingUp, TrendingDown, Download } from 'lucide-react';
+import '../components/accounting/accounting.css';
 import { useAuth } from '../context/AuthContext';
 import { Navigate } from 'react-router-dom';
 import api from '../utils/api';
@@ -12,12 +13,16 @@ import toast from 'react-hot-toast';
 
 const Accounting = () => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES' | 'FNE'>('TRESO');
+  const roleSeesTreasury = ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_ASSISTANT', 'RH', 'COMPTABLE', 'SUPER_ADMIN'].includes(user?.role || '');
+  const permissions = user?.permissions ?? [];
+  const canSeeTreasury = roleSeesTreasury || permissions.includes('view_accounting') || permissions.includes('manage_accounting');
+  const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES' | 'FNE'>(canSeeTreasury ? 'TRESO' : 'EXPENSES');
   const [stats, setStats] = useState({ monthIncome: 0, monthExpense: 0, pendingExpenseReports: 0 });
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [exporting, setExporting] = useState(false);
 
-  const canViewAccounting = ['COMPANY_ADMIN', 'HR_MANAGER', 'COMPTABLE', 'SUPER_ADMIN'].includes(user?.role || '');
+  // Tout salarié peut ouvrir la page pour ses notes de frais ; la trésorerie reste réservée.
+  const canViewAccounting = canSeeTreasury || Boolean(user?.companyId);
 
   const canIssueFne = user?.role === 'COMPANY_ADMIN' || user?.role === 'COMPTABLE';
 
@@ -130,84 +135,67 @@ const Accounting = () => {
     }
   };
 
+  const tabs = [
+    ...(canSeeTreasury ? [{ id: 'TRESO' as const, label: 'Trésorerie' }] : []),
+    { id: 'EXPENSES' as const, label: 'Notes de frais', badge: stats.pendingExpenseReports },
+    ...(canIssueFne ? [{ id: 'FNE' as const, label: 'Factures FNE' }] : []),
+  ];
+  const refreshStats = () => setRefreshTrigger(prev => prev + 1);
+
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      <motion.div 
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex justify-between items-center"
-      >
+    <div className="bm-acc max-w-7xl mx-auto">
+      <motion.header initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="bm-acc-head">
         <div>
-          <h1 className="text-4xl font-black text-white tracking-tight">Comptabilité</h1>
-          <p className="text-gray-400 font-medium mt-1">Suivi de trésorerie et notes de frais</p>
+          <h1>{canSeeTreasury ? 'Comptabilité' : 'Mes notes de frais'}</h1>
+          <p className="bm-acc-sub">{canSeeTreasury ? 'Trésorerie, notes de frais et factures normalisées, au même endroit.' : 'Déclarez vos dépenses professionnelles et suivez leur remboursement.'}</p>
         </div>
-        <div className="flex items-center gap-3">
-          <button onClick={handleExport} disabled={exporting} className="disabled:opacity-60 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-6 py-3 rounded-xl font-black text-sm uppercase tracking-widest border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2 transition-all">
-            <Download className="w-4 h-4" />
-            {exporting ? "Export…" : "Export Excel"}
-          </button>
-        </div>
-      </motion.div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="glass-card p-8 rounded-4xl border border-white/5 bg-linear-to-br from-green-600/10 to-green-900/10">
-          <TrendingUp className="w-8 h-8 text-green-500 mb-6" />
-          <p className="text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Entrées (Ce mois)</p>
-          <p className="text-3xl font-black text-white tracking-tighter">{stats.monthIncome.toLocaleString()} FCFA</p>
-        </motion.div>
-        
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="glass-card p-8 rounded-4xl border border-white/5 bg-linear-to-br from-red-600/10 to-red-900/10">
-          <TrendingDown className="w-8 h-8 text-red-500 mb-6" />
-          <p className="text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Dépenses (Ce mois)</p>
-          <p className="text-3xl font-black text-white tracking-tighter">{stats.monthExpense.toLocaleString()} FCFA</p>
-        </motion.div>
-        
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="glass-card p-8 rounded-4xl border border-white/5">
-          <Wallet className="w-8 h-8 text-brand-accent mb-6" />
-          <p className="text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Solde (Mois)</p>
-          <p className={`text-xl font-black tracking-tighter mt-2 ${solde < 0 ? 'text-red-400' : 'text-emerald-400'}`}>
-            {solde > 0 ? '+' : ''}{solde.toLocaleString()} FCFA
-          </p>
-        </motion.div>
-      </div>
-
-      <div className="flex flex-wrap gap-2 bg-white dark:bg-[#1f1f1f]/5 p-1 rounded-xl w-fit">
-        <button
-          onClick={() => setActiveTab('TRESO')}
-          className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'TRESO' ? 'bg-brand-primary text-white' : 'text-gray-400 hover:text-white'}`}
-        >
-          Trésorerie
-        </button>
-        <button
-          onClick={() => setActiveTab('EXPENSES')}
-          className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors flex items-center gap-2 ${activeTab === 'EXPENSES' ? 'bg-brand-primary text-white' : 'text-gray-400 hover:text-white'}`}
-        >
-          Notes de Frais
-          {stats.pendingExpenseReports > 0 && (
-            <span className="bg-red-50 dark:bg-red-500/100 text-white text-[10px] px-2 py-0.5 rounded-full">{stats.pendingExpenseReports}</span>
-          )}
-        </button>
-        {canIssueFne && (
-          <button
-            onClick={() => setActiveTab('FNE')}
-            className={`px-6 py-2 rounded-lg font-bold text-sm transition-colors ${activeTab === 'FNE' ? 'bg-brand-primary text-white' : 'text-gray-400 hover:text-white'}`}
-          >
-            FNE
+        {canSeeTreasury && (
+          <button type="button" onClick={handleExport} disabled={exporting} className="bm-acc-btn is-ghost">
+            <Download size={16} />
+            {exporting ? 'Export…' : 'Exporter (Excel)'}
           </button>
         )}
-      </div>
+      </motion.header>
 
-      <motion.div 
-        key={activeTab}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.2 }}
-      >
-        {activeTab === 'TRESO' && <TransactionList refreshTrigger={refreshTrigger} />}
-        {activeTab === 'EXPENSES' && <ExpenseList refreshTrigger={refreshTrigger} />}
+      {canSeeTreasury && (
+        <div className="bm-acc-stats">
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
+            className="bm-acc-panel bm-acc-stat" style={{ ['--tone' as string]: 'var(--chromatic-success, #2f6b55)' }}>
+            <TrendingUp size={26} />
+            <small>Entrées du mois</small>
+            <strong>{stats.monthIncome.toLocaleString('fr-FR')} FCFA</strong>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+            className="bm-acc-panel bm-acc-stat" style={{ ['--tone' as string]: 'var(--chromatic-error, #c0392b)' }}>
+            <TrendingDown size={26} />
+            <small>Sorties du mois</small>
+            <strong>{stats.monthExpense.toLocaleString('fr-FR')} FCFA</strong>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
+            className="bm-acc-panel bm-acc-stat" style={{ ['--tone' as string]: 'var(--chromatic-brand-primary)' }}>
+            <Wallet size={26} />
+            <small>Solde du mois</small>
+            <strong className={solde < 0 ? 'is-neg' : 'is-pos'}>{solde > 0 ? '+' : ''}{solde.toLocaleString('fr-FR')} FCFA</strong>
+          </motion.div>
+        </div>
+      )}
+
+      {tabs.length > 1 && (
+        <div role="tablist" aria-label="Rubriques de la comptabilité" className="bm-acc-tabs">
+          {tabs.map(tab => (
+            <button key={tab.id} type="button" role="tab" aria-selected={activeTab === tab.id} onClick={() => setActiveTab(tab.id)}>
+              {tab.label}
+              {'badge' in tab && tab.badge ? <span className="bm-acc-badge" aria-label={`${tab.badge} en attente`}>{tab.badge}</span> : null}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <motion.div key={activeTab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+        {activeTab === 'TRESO' && canSeeTreasury && <TransactionList refreshTrigger={refreshTrigger} onChange={refreshStats} />}
+        {activeTab === 'EXPENSES' && <ExpenseList refreshTrigger={refreshTrigger} onChange={refreshStats} />}
         {activeTab === 'FNE' && canIssueFne && <FneSales />}
       </motion.div>
-
     </div>
   );
 };

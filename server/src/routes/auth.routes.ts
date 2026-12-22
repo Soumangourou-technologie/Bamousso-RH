@@ -11,8 +11,12 @@ import {
   resetPassword,
   getCurrentUser,
   logout,
+  changeOwnPassword,
+  updateOwnAvatar,
+  removeOwnAvatar,
 } from "../controllers/auth.controller.js";
 import { authenticateAccount } from "../middleware/auth.js";
+import { upload, validateFileType } from "../middleware/upload.js";
 
 import { loginLimiter, strictLimiter } from "../middleware/rateLimit.js";
 
@@ -32,6 +36,13 @@ router.post("/login", loginLimiter, login);
 
 // Route pour la déconnexion
 router.post("/logout", authenticateAccount, logout);
+
+// Changer son propre mot de passe (ancien mot de passe exigé)
+router.post("/change-password", strictLimiter, authenticateAccount, changeOwnPassword);
+
+// Photo de profil (image vérifiée par son contenu, 3 Mo maximum)
+router.put("/avatar", strictLimiter, authenticateAccount, upload.single("avatar"), validateFileType, updateOwnAvatar);
+router.delete("/avatar", authenticateAccount, removeOwnAvatar);
 
 // Mot de passe oublié
 router.post("/forgot-password", strictLimiter, forgotPassword);
