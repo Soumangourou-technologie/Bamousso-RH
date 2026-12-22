@@ -11,7 +11,7 @@ import { sendEmployeeWelcomeEmail } from "../utils/mailer.js";
 // ======================= 
 
 const createUserSchema = z.object({ 
-  email: z.string().email(), 
+  email: z.string().trim().toLowerCase().email("Adresse e-mail invalide"), 
   password: z.string().min(6).optional(), 
   firstName: z.string(), 
   lastName: z.string(), 
@@ -59,12 +59,13 @@ export const createUser = async (req: AuthRequest, res: Response) => {
       }); 
     } 
 
-    const existingUser = await prisma.user.findUnique({ 
-      where: { email: data.email }, 
+    const existingUser = await prisma.user.findFirst({ 
+      where: { email: { equals: data.email, mode: "insensitive" } }, 
+      select: { id: true },
     }); 
 
     if (existingUser) { 
-      return res.status(400).json({ message: "User already exists" }); 
+      return res.status(400).json({ message: "Cette adresse e-mail est déjà utilisée par un autre compte Bamousso." }); 
     } 
 
     if (currentUser.role === "SUPER_ADMIN" && !data.companyId) { 

@@ -59,6 +59,7 @@ import PointOfSale from './pages/sales/PointOfSale';
 import SalesHistory from './pages/sales/SalesHistory';
 
 import { NotificationProvider } from './context/NotificationContext';
+import { Toaster } from 'react-hot-toast';
 
 import { Capacitor } from '@capacitor/core';
 import SplashMobile from './components/SplashMobile';
@@ -77,6 +78,7 @@ function App() {
       <ThemeProvider>
         <AuthProvider>
           <NotificationProvider>
+            <Toaster position="top-center" toastOptions={{ duration: 5000, style: { fontWeight: 600 } }} />
             <Routes>
               <Route path="/" element={<RootRoute />} />
               <Route path="/particulier" element={<Audience kind="personal" />} />

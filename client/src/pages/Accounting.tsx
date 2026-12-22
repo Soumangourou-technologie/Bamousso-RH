@@ -7,14 +7,15 @@ import api from '../utils/api';
 import FneSales from '../components/accounting/FneSales';
 import ExpenseList from '../components/accounting/ExpenseList';
 import TransactionList from '../components/accounting/TransactionList';
-import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
+import toast from 'react-hot-toast';
 
 const Accounting = () => {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES' | 'FNE'>('TRESO');
   const [stats, setStats] = useState({ monthIncome: 0, monthExpense: 0, pendingExpenseReports: 0 });
   const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [exporting, setExporting] = useState(false);
 
   const canViewAccounting = ['COMPANY_ADMIN', 'HR_MANAGER', 'COMPTABLE', 'SUPER_ADMIN'].includes(user?.role || '');
 
@@ -50,13 +51,21 @@ const Accounting = () => {
   const solde = stats.monthIncome - stats.monthExpense;
 
   const handleExport = async () => {
+    setExporting(true);
+    let step = 'la récupération des écritures';
     try {
-      // Fetch both for export
       const [txRes, expRes] = await Promise.all([
         api.get('/accounting/transactions'),
         api.get('/accounting/expenses')
       ]);
+      const transactions: any[] = Array.isArray(txRes.data) ? txRes.data : (txRes.data?.data ?? []);
+      const expenses: any[] = Array.isArray(expRes.data) ? expRes.data : (expRes.data?.data ?? []);
 
+      // Chargée seulement au clic : la bibliothèque est lourde, et son import diffère
+      // entre le site en ligne (module CommonJS) et la version de développement.
+      step = 'la préparation du fichier Excel';
+      const excel: any = await import('exceljs');
+      const ExcelJS = excel.Workbook ? excel : (excel.default ?? excel);
       const wb = new ExcelJS.Workbook();
       wb.creator = 'Bamousso-RH';
       wb.lastModifiedBy = 'Bamousso-RH';
@@ -73,7 +82,7 @@ const Accounting = () => {
         { header: 'Montant (FCFA)', key: 'amount', width: 20 }
       ];
 
-      txRes.data.forEach((tx: any) => {
+      transactions.forEach((tx: any) => {
         wsTx.addRow({
           date: new Date(tx.date).toLocaleDateString(),
           title: tx.title,
@@ -95,10 +104,10 @@ const Accounting = () => {
         { header: 'Montant (FCFA)', key: 'amount', width: 20 }
       ];
 
-      expRes.data.forEach((exp: any) => {
+      expenses.forEach((exp: any) => {
         wsExp.addRow({
           date: new Date(exp.createdAt).toLocaleDateString(),
-          employee: `${exp.employee.firstName} ${exp.employee.lastName}`,
+          employee: exp.employee ? `${exp.employee.firstName ?? ''} ${exp.employee.lastName ?? ''}`.trim() : '—',
           title: exp.title,
           category: exp.category,
           status: exp.status,
@@ -109,8 +118,15 @@ const Accounting = () => {
       const buffer = await wb.xlsx.writeBuffer();
       const data = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       saveAs(data, `Export_Compta_${new Date().getMonth()+1}_${new Date().getFullYear()}.xlsx`);
-    } catch (error) {
-      alert("Erreur lors de l'exportation");
+      toast.success(transactions.length + expenses.length
+        ? `Export prêt : ${transactions.length} écriture(s) et ${expenses.length} note(s) de frais.`
+        : 'Export prêt. Il est vide pour l’instant : aucune écriture ni note de frais.');
+    } catch (error: any) {
+      console.error('Export comptable', error);
+      const reason = error?.response?.data?.message ?? error?.message;
+      toast.error(`L’export a échoué pendant ${step}.${reason ? ` Détail : ${reason}` : ''}`, { duration: 9000 });
+    } finally {
+      setExporting(false);
     }
   };
 
@@ -126,9 +142,9 @@ const Accounting = () => {
           <p className="text-gray-400 font-medium mt-1">Suivi de trésorerie et notes de frais</p>
         </div>
         <div className="flex items-center gap-3">
-          <button onClick={handleExport} className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-6 py-3 rounded-xl font-black text-sm uppercase tracking-widest border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2 transition-all">
+          <button onClick={handleExport} disabled={exporting} className="disabled:opacity-60 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-6 py-3 rounded-xl font-black text-sm uppercase tracking-widest border border-gray-200 dark:border-white/20 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2 transition-all">
             <Download className="w-4 h-4" />
-            Export Excel
+            {exporting ? "Export…" : "Export Excel"}
           </button>
         </div>
       </motion.div>

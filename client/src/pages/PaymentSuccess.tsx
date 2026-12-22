@@ -3,12 +3,16 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import { trackMetaEvent } from '../utils/metaPixel';
 import { useAuth } from '../context/AuthContext';
+import { accountHome } from '../utils/navigation';
 
 const PaymentSuccess = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState<'verifying' | 'success' | 'error'>('verifying');
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+  // Tant que la session n'est pas vérifiée, on ne décide pas : un serveur qui se réveille peut répondre lentement.
+  const destination = user ? accountHome(user.role) : '/login';
+  const goOn = () => navigate(destination, { replace: true });
 
   useEffect(() => {
     let isMounted = true;
@@ -36,6 +40,8 @@ const PaymentSuccess = () => {
           if (data.success && isMounted) {
             setStatus('success');
             sessionStorage.removeItem('bamousso.pendingPayment');
+            // Recharge l'abonnement à jour (formule, employés) dans la session ouverte.
+            window.dispatchEvent(new Event('app:refresh'));
             trackMetaEvent('Subscribe', { status: 'SUCCESS', method: 'API_VERIFY' });
           } else if (retryCount < maxRetries) {
             retryCount++;
@@ -65,17 +71,11 @@ const PaymentSuccess = () => {
 
   // Redirection automatique après 2 secondes si succès
   useEffect(() => {
-    if (status === 'success') {
-      const timer = setTimeout(() => {
-        try {
-          navigate(user ? '/dashboard' : '/login');
-        } catch (e) {
-          window.location.assign(user ? '/dashboard' : '/login');
-        }
-      }, 2000);
+    if (status === 'success' && !isLoading) {
+      const timer = setTimeout(goOn, 2500);
       return () => clearTimeout(timer);
     }
-  }, [status, navigate, user]);
+  }, [status, isLoading, destination]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#1a1614] px-6">
@@ -96,12 +96,13 @@ const PaymentSuccess = () => {
               Félicitations ! Votre espace entreprise Bamousso RH est maintenant activé.
             </p>
             <button 
-              onClick={() => navigate('/login')}
+              onClick={goOn}
+              disabled={isLoading}
               className="w-full bg-[#ff5722] text-white px-8 py-5 rounded-2xl font-black hover:scale-[1.02] transition-all shadow-xl shadow-orange-500/30 uppercase tracking-widest text-xs premium-glow"
             >
-              Se connecter maintenant
+              {user ? 'Retourner à mon espace' : 'Se connecter maintenant'}
             </button>
-            <p className="mt-6 text-[10px] text-gray-500 font-black uppercase tracking-[0.2em]">Redirection automatique dans 2s...</p>
+            <p className="mt-6 text-[10px] text-gray-500 font-black uppercase tracking-[0.2em]">{isLoading ? 'Vérification de votre session…' : 'Redirection automatique…'}</p>
           </>
         )}
 
@@ -113,10 +114,10 @@ const PaymentSuccess = () => {
               Votre paiement est en cours de validation. Vous recevrez un e-mail dès que votre accès sera prêt.
             </p>
             <button 
-              onClick={() => navigate('/login')}
+              onClick={goOn}
               className="w-full bg-white text-gray-900 px-8 py-4 rounded-2xl font-bold hover:bg-gray-100 transition-all"
             >
-              Aller à la page de connexion
+              {user ? 'Retourner à mon espace' : 'Aller à la page de connexion'}
             </button>
           </>
         )}

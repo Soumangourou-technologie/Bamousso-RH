@@ -1,9 +1,8 @@
 import { Request, Response } from 'express';
 import prisma from '../utils/prisma.js';
-import { Resend } from 'resend';
 import { frontendUrl } from '../utils/frontendUrl.js';
-
-const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_key_to_prevent_crash');
+import { resend } from '../utils/mailer.js';
+import { logger } from '../utils/logger.js';
 
 /**
  * Vérifie les abonnements expirants et envoie des alertes.
@@ -39,8 +38,9 @@ export const checkSubscriptions = async (req: Request, res: Response) => {
       if (daysLeft % 2 === 0 || daysLeft <= 3) {
         const adminEmail = company.users[0]?.email;
         if (adminEmail) {
+          // Un rappel refusé ne doit pas empêcher les suivants ni la suspension des comptes expirés.
           await resend.emails.send({
-            from: 'Bamousso Alerts <alerts@resend.dev>',
+            from: 'Bamousso RH <information@bamousso.com>',
             to: adminEmail,
             subject: `⚠️ Rappel : Votre abonnement Bamousso expire dans ${daysLeft} jours`,
             html: `
@@ -55,7 +55,7 @@ export const checkSubscriptions = async (req: Request, res: Response) => {
                 <p style="font-size: 12px; color: #666;">Si vous avez déjà effectué le règlement, ignorez cet email.</p>
               </div>
             `
-          });
+          }).catch(error => logger.error("Rappel d'expiration non envoyé", error, "Cron"));
         }
       }
     }

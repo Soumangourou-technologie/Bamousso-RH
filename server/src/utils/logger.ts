@@ -8,7 +8,10 @@ export const logToDb = async (level: "INFO" | "WARN" | "ERROR", message: string,
       data: {
         level,
         message,
-        details: details ? JSON.parse(JSON.stringify(details)) : undefined,
+        // Une Error se sérialise en {} : on garde au moins son nom et son message.
+        details: details instanceof Error
+          ? { name: details.name, message: details.message }
+          : details ? JSON.parse(JSON.stringify(details)) : undefined,
         source,
       }
     });
