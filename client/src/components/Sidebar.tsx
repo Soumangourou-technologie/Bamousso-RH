@@ -1,4 +1,5 @@
 import { useAuth } from '../context/AuthContext';
+import UserAvatar from './UserAvatar';
 import { useTheme } from '../context/ThemeContext';
 import { useNotifications } from '../context/NotificationContext';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -370,9 +371,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           </button>
 
           <div className="flex items-center gap-3 p-3 glass-card rounded-2xl">
-              <div className="w-10 h-10 rounded-full bg-linear-to-br from-brand-primary to-brand-accent flex items-center justify-center text-white shrink-0 shadow-lg">
-                  <span className="font-black text-lg">{user.firstName[0]}{user.lastName[0]}</span>
-              </div>
+              <UserAvatar firstName={user.firstName} lastName={user.lastName} avatarUrl={user.avatarUrl} size={40} />
               <div className="min-w-0">
                   <p className="font-bold text-sm text-gray-900 dark:text-white truncate">{user.firstName} {user.lastName}</p>
                   <p className="text-[10px] text-gray-400 truncate uppercase tracking-wider font-bold">{user.email}</p>

@@ -7,6 +7,7 @@ import prisma from "../utils/prisma.js";
 import { z } from "zod";
 import { catchAsync } from '../utils/catchAsync.js';
 import { sendPasswordResetEmail } from '../utils/mailer.js';
+import { uploadToSupabase } from '../utils/supabase.js';
 
 import { sealRegistrationHash } from '../utils/registrationPassword.js';
 
@@ -261,6 +262,7 @@ export const login = catchAsync(async (req: Request, res: Response, next: NextFu
       role: user.role, 
       firstName: user.firstName, 
       lastName: user.lastName, 
+      avatarUrl: user.avatarUrl ?? null,
       companyId: user.companyId,
       status: user.status === "INVITED" ? "ACTIVE" : (user as any).status,
       permissions: user.customRole?.permissions || [],
@@ -309,6 +311,7 @@ export const getCurrentUser = catchAsync(async (req: any, res: Response) => {
       role: user.role,
       firstName: user.firstName,
       lastName: user.lastName,
+      avatarUrl: user.avatarUrl ?? null,
       companyId: user.companyId,
       permissions: user.customRole?.permissions || [],
       currentLat: user.currentLat,
@@ -385,4 +388,32 @@ export const changeOwnPassword = catchAsync(async (req: Request, res: Response) 
   });
   issueSession(res, updated);
   res.json({ message: "Mot de passe modifié. Vos autres appareils ont été déconnectés." });
+});
+
+const AVATAR_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const AVATAR_MAX_BYTES = 3 * 1024 * 1024;
+
+/** Photo de profil : chaque personne connectée choisit (ou retire) la sienne. */
+export const updateOwnAvatar = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req as any).user?.id as string | undefined;
+  if (!userId) return res.status(401).json({ message: "Session expirée. Reconnectez-vous." });
+  const file = (req as any).file as { mimetype: string; size: number } | undefined;
+  if (!file) return res.status(400).json({ message: "Choisissez une image." });
+  if (!AVATAR_TYPES.includes(file.mimetype)) {
+    return res.status(400).json({ message: "Format accepté : JPEG, PNG ou WebP." });
+  }
+  if (file.size > AVATAR_MAX_BYTES) {
+    return res.status(400).json({ message: "Image trop lourde (3 Mo maximum)." });
+  }
+  const avatarUrl = await uploadToSupabase(file as any);
+  if (!avatarUrl) return res.status(502).json({ message: "L'envoi de la photo a échoué. Réessayez." });
+  const user = await prisma.user.update({ where: { id: userId }, data: { avatarUrl }, select: { avatarUrl: true } });
+  res.json({ message: "Photo mise à jour.", avatarUrl: user.avatarUrl });
+});
+
+export const removeOwnAvatar = catchAsync(async (req: Request, res: Response) => {
+  const userId = (req as any).user?.id as string | undefined;
+  if (!userId) return res.status(401).json({ message: "Session expirée. Reconnectez-vous." });
+  await prisma.user.update({ where: { id: userId }, data: { avatarUrl: null } });
+  res.json({ message: "Photo retirée.", avatarUrl: null });
 });

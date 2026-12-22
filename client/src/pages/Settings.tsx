@@ -5,6 +5,8 @@ import { Settings as SettingsIcon, Image as ImageIcon, Save, CreditCard, Users, 
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { usePlan } from '../hooks/usePlan';
+import UserAvatar from '../components/UserAvatar';
+import { Camera, Trash2 } from 'lucide-react';
 
 const SettingsPage = () => {
   const { company, login, user } = useAuth();
@@ -14,6 +16,8 @@ const SettingsPage = () => {
   const [message, setMessage] = useState('');
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarMessage, setAvatarMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [currentPassword, setCurrentPassword] = useState('');
   const [passwordOk, setPasswordOk] = useState(false);
   const isCompanyAdmin = user?.role === 'COMPANY_ADMIN';
@@ -56,6 +60,33 @@ const SettingsPage = () => {
       setMessage(msg);
     } finally {
       setIsSaving(false);
+    }
+  };
+
+  const saveAvatar = async (file: File | null) => {
+    if (!user) return;
+    if (file && file.size > 3 * 1024 * 1024) {
+      setAvatarMessage({ ok: false, text: 'Image trop lourde (3 Mo maximum).' });
+      return;
+    }
+    setAvatarBusy(true);
+    setAvatarMessage(null);
+    try {
+      let avatarUrl: string | null = null;
+      if (file) {
+        const data = new FormData();
+        data.append('avatar', file);
+        const res = await api.put('/auth/avatar', data, { headers: { 'Content-Type': 'multipart/form-data' } });
+        avatarUrl = res.data.avatarUrl;
+      } else {
+        await api.delete('/auth/avatar');
+      }
+      login({ ...user, avatarUrl }, company);
+      setAvatarMessage({ ok: true, text: file ? 'Photo mise à jour.' : 'Photo retirée.' });
+    } catch (error: any) {
+      setAvatarMessage({ ok: false, text: error.response?.data?.message || "L'envoi de la photo a échoué." });
+    } finally {
+      setAvatarBusy(false);
     }
   };
 
@@ -223,6 +254,40 @@ const SettingsPage = () => {
           </div>
         </motion.div>
       </div>}
+
+      {/* Photo de profil : pour tout le monde */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15 }}
+        className="bg-white dark:bg-gray-800 p-8 rounded-3xl shadow-xl border border-gray-100 dark:border-gray-700 max-w-2xl"
+      >
+        <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-gray-900 dark:text-white">
+          <Camera className="w-5 h-5 text-gray-400" /> Photo de profil
+        </h2>
+        <div className="flex flex-wrap items-center gap-6">
+          <UserAvatar firstName={user?.firstName} lastName={user?.lastName} avatarUrl={user?.avatarUrl} size={88} />
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-3">
+              <label className={`inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold bg-brand-primary text-white cursor-pointer hover:opacity-90 ${avatarBusy ? 'opacity-50 pointer-events-none' : ''}`}>
+                <Camera className="w-4 h-4" /> {avatarBusy ? 'Envoi…' : user?.avatarUrl ? 'Changer la photo' : 'Ajouter une photo'}
+                <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={avatarBusy}
+                  onChange={(e) => { const f = e.target.files?.[0] ?? null; e.target.value = ''; if (f) void saveAvatar(f); }} />
+              </label>
+              {user?.avatarUrl && (
+                <button type="button" disabled={avatarBusy} onClick={() => void saveAvatar(null)}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl font-bold border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50">
+                  <Trash2 className="w-4 h-4" /> Retirer
+                </button>
+              )}
+            </div>
+            <p className="text-sm text-gray-500 dark:text-gray-400">JPEG, PNG ou WebP, 3 Mo maximum.</p>
+            {avatarMessage && (
+              <p role={avatarMessage.ok ? 'status' : 'alert'} className={`text-sm font-bold ${avatarMessage.ok ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>{avatarMessage.text}</p>
+            )}
+          </div>
+        </div>
+      </motion.div>
 
       {/* Section Sécurité */}
       <motion.div 

@@ -187,6 +187,7 @@ model User {
   // Champs RH
   jobTitle String?
   phone    String?
+  avatarUrl String? // Photo de profil (stockage Supabase), choisie par la personne elle-même
   hireDate DateTime?
   status   String    @default("ACTIVE") // INVITED | ACTIVE | INACTIVE
 
