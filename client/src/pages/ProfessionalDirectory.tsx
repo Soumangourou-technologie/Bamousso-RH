@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import ExperienceHeader from '../components/ExperienceHeader';
 import { Link } from 'react-router-dom';
 import api from '../utils/api';
+import '../design-system/pro-pages.css';
 import { DirectOrderForm } from './DirectOrders';
 import { useAuth } from '../context/AuthContext';
 
@@ -49,8 +50,8 @@ const fields = [
 const emptyProfile: Profile = {
   sector: '', city: '', description: '', address: '', email: '', phone: '', published: false,
 };
-const inputClass = 'w-full rounded-lg border border-gray-400 bg-transparent px-3 py-2';
-const buttonClass = 'rounded-lg bg-brand-900 px-4 py-2 font-semibold text-white disabled:opacity-50';
+const inputClass = 'bm-pro-field';
+const buttonClass = 'bm-pro-btn';
 
 export default function ProfessionalDirectory() {
   const { user } = useAuth();
@@ -244,11 +245,15 @@ export function SupplierProfileEditor() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl space-y-4 p-4">
-      <Link to="/annuaire-pro" className="underline">Consulter l’Annuaire Pro</Link>
-      <h1 className="text-2xl font-bold">Ma fiche fournisseur</h1>
-      <Link to="/sales/products" className="inline-block underline">Gérer mes produits et services</Link>
-      {companyName && <p>{companyName}</p>}
+    <section className="bm-pro" style={{ maxWidth: 760 }}>
+      <div className="bm-pro-nav">
+        <Link to="/annuaire-pro">Consulter l’Annuaire Pro</Link>
+        <Link to="/sales/products">Gérer mes produits et services</Link>
+      </div>
+      <div>
+        <h1>Référencer mon activité</h1>
+        <p>{companyName ? `Fiche fournisseur de ${companyName}. ` : ''}Faites connaître votre entreprise aux autres clients Bamousso.</p>
+      </div>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {!profile && !error && <p role="status">Chargement…</p>}

@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../utils/api';
+import '../design-system/pro-pages.css';
 
-const inputClass = 'block w-full rounded border border-gray-400 bg-transparent px-3 py-2';
-const buttonClass = 'rounded bg-indigo-700 px-4 py-2 font-semibold text-white disabled:opacity-50';
+const inputClass = 'bm-pro-field';
+const buttonClass = 'bm-pro-btn';
 const currency = new Intl.NumberFormat('fr-CI', { maximumFractionDigits: 2 });
 const labels = { PENDING: 'En attente', CONFIRMED: 'Confirmée', DECLINED: 'Refusée' };
 
@@ -95,13 +96,16 @@ export default function DirectOrders() {
   }, [direction, page, refresh]);
 
   return (
-    <section className="mx-auto max-w-4xl space-y-4 p-4">
-      <div className="flex flex-wrap gap-4">
-        <Link className="underline" to="/annuaire-pro">Annuaire Pro</Link>
-        <Link className="underline" to="/annuaire-pro/cotations">Commandes sur devis</Link>
+    <section className="bm-pro">
+      <div className="bm-pro-nav">
+        <Link to="/annuaire-pro">Annuaire Pro</Link>
+        <Link to="/annuaire-pro/cotations">Commandes sur devis</Link>
       </div>
-      <h1 className="text-2xl font-bold">Commandes directes</h1>
-      <label className="block max-w-xs">
+      <div>
+        <h1>Commandes directes</h1>
+        <p>Suivez les commandes passées à vos fournisseurs et celles que vos clients vous adressent.</p>
+      </div>
+      <label className="max-w-xs">
         Commandes
         <select className={inputClass} value={direction} onChange={(event) => {
           setDirection(event.target.value === 'received' ? 'received' : 'sent');
@@ -111,15 +115,15 @@ export default function DirectOrders() {
           <option value="received">Reçues</option>
         </select>
       </label>
-      {failure && <p role="alert">{failure} <button className="underline" onClick={() => setRefresh(refresh + 1)}>Réessayer</button></p>}
+      {failure && <p role="alert">{failure} <button className="bm-pro-link" onClick={() => setRefresh(refresh + 1)}>Réessayer</button></p>}
       {!failure && !result && <p role="status">Chargement…</p>}
       {result?.orders.length === 0 && <p>Aucune commande sur cette page.</p>}
       {result?.orders.map((order) => (
-        <article key={order.id} className="space-y-2 break-words rounded-lg border border-gray-400 p-4">
-          <h2 className="font-semibold">{order.productName} · {direction === 'sent' ? order.supplierName : order.buyerName}</h2>
+        <article key={order.id} className="break-words">
+          <h2>{order.productName} · {direction === 'sent' ? order.supplierName : order.buyerName}</h2>
           <p>{labels[order.status]} · Quantité {order.quantity} · {currency.format(Number(order.total))} FCFA TTC</p>
           <p>Livraison à {order.deliveryAddress}</p>
-          <p className="text-sm">Référence {order.id}</p>
+          <p className="bm-pro-meta">Référence {order.id}</p>
           {order.response && <p>{order.response}</p>}
           {direction === 'received' && order.status === 'PENDING' && (
             <OrderDecision id={order.id} onSaved={() => setRefresh((value) => value + 1)} />
@@ -127,7 +131,7 @@ export default function DirectOrders() {
         </article>
       ))}
       {result && (page > 1 || result.hasMore) && (
-        <nav aria-label="Pages des commandes" className="flex gap-2">
+        <nav aria-label="Pages des commandes">
           <button className={buttonClass} disabled={page === 1} onClick={() => setPage(page - 1)}>Précédente</button>
           <button className={buttonClass} disabled={!result.hasMore} onClick={() => setPage(page + 1)}>Suivante</button>
         </nav>

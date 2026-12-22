@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 // Force redeploy - 2026-04-30
 import api from '../utils/api';
+import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { Lock, Unlock, Download, Trash2, Edit2, Check, X, Key } from 'lucide-react';
 import jsPDF from 'jspdf';
@@ -140,10 +141,11 @@ const Employees = () => {
     setError(null);
     setIsCreating(true);
     try {
+      const loginEmail = email.trim().toLowerCase();
       await api.post('/employees', {
-        firstName,
-        lastName,
-        email,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        email: loginEmail,
         password,
         role,
         status: 'INVITED',
@@ -152,7 +154,9 @@ const Employees = () => {
         ...(baseSalary ? { baseSalary: Number(baseSalary) } : {}),
         ...(hireDate ? { hireDate } : {}),
       });
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
       resetForm();
+      toast.success(`${fullName} a été créé(e). Identifiant de connexion : ${loginEmail}, avec le mot de passe que vous avez choisi.`, { duration: 9000 });
       await fetchEmployees();
     } catch (e: any) {
       const serverError = e?.response?.data;
@@ -275,16 +279,21 @@ const Employees = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               type="email"
+              autoComplete="off"
+              name="new-employee-email"
               className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded text-black dark:text-white dark:bg-gray-700"
             />
           </div>
           <div>
-            <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">Mot de passe (Min. 6 caractères)</label>
+            <label className="block text-sm text-gray-700 dark:text-gray-300 mb-1">Mot de passe de l’employé (min. 6 caractères, à lui transmettre)</label>
             <input
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               type="text"
+              autoComplete="new-password"
+              name="new-employee-password"
               minLength={6}
+              required
               placeholder="Min. 6 caractères"
               className="w-full p-2 border border-gray-300 dark:border-gray-600 rounded text-black dark:text-white dark:bg-gray-700"
             />
@@ -363,14 +372,14 @@ const Employees = () => {
 
         <button
           onClick={() => void createEmployee()}
-          disabled={isCreating || !firstName || !lastName || !email}
+          disabled={isCreating || !firstName.trim() || !lastName.trim() || !email.trim() || password.length < 6}
           className="bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 disabled:opacity-50"
         >
-          {isCreating ? 'Création…' : 'Inviter (status INVITED)'}
+          {isCreating ? 'Création…' : 'Créer l’employé'}
         </button>
 
         <div className="text-xs text-gray-500 dark:text-gray-400">
-          Astuce : Vous pouvez définir un mot de passe ici ou laisser l'employé utiliser "Mot de passe oublié".
+          Transmettez à l’employé son adresse e-mail et ce mot de passe : il pourra le changer ensuite. Un e-mail de bienvenue lui est aussi envoyé, à condition que son adresse soit réelle.
         </div>
       </div>
 

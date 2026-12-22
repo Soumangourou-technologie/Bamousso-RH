@@ -3,7 +3,21 @@ import { logger } from './logger.js';
 import { Buffer } from 'node:buffer';
 import { frontendUrl } from './frontendUrl.js';
 
-const resend = new Resend(process.env.RESEND_API_KEY || 're_dummy_key_to_prevent_crash');
+const resendClient = new Resend(process.env.RESEND_API_KEY || 're_dummy_key_to_prevent_crash');
+
+// Resend ne lève pas d'exception quand un envoi est refusé : il renvoie { error }.
+// Sans cette vérification, un e-mail refusé (clé absente, domaine, quota…) passait pour envoyé.
+type SendPayload = Parameters<typeof resendClient.emails.send>[0];
+export const resend = {
+  emails: {
+    send: async (payload: SendPayload) => {
+      if (!process.env.RESEND_API_KEY) throw new Error("RESEND_API_KEY absente : aucun e-mail ne peut partir");
+      const result = await resendClient.emails.send(payload);
+      if (result.error) throw new Error(`Envoi refusé par Resend (${result.error.name ?? 'erreur'}) : ${result.error.message}`);
+      return result;
+    },
+  },
+};
 
 /**
  * Envoie un email de confirmation de souscription au client

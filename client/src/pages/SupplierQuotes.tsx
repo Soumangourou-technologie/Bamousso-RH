@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import api from '../utils/api';
+import '../design-system/pro-pages.css';
 
 type Quote = {
   id: string;
@@ -18,8 +19,8 @@ type Quote = {
   order: { id: string } | null;
 };
 
-const input = 'block w-full rounded border border-gray-400 bg-transparent px-3 py-2';
-const button = 'rounded bg-indigo-700 px-4 py-2 font-semibold text-white disabled:opacity-50';
+const input = 'bm-pro-field';
+const button = 'bm-pro-btn';
 const statuses = {
   REQUESTED: 'En attente de devis', QUOTED: 'Devis disponible',
   ACCEPTED: 'Commande créée', DECLINED: 'Refusée',
@@ -57,15 +58,20 @@ export default function SupplierQuotes() {
   }
 
   return (
-    <section className="mx-auto max-w-4xl space-y-4 p-4">
-      <Link to="/annuaire-pro" className="underline">Rechercher un fournisseur</Link>
-      <Link to="/annuaire-pro/commandes" className="block underline">Commandes directes</Link>
-      <h1 className="text-2xl font-bold">Cotations et commandes sur devis</h1>
+    <section className="bm-pro">
+      <div className="bm-pro-nav">
+        <Link to="/annuaire-pro">Rechercher un fournisseur</Link>
+        <Link to="/annuaire-pro/commandes">Commandes directes</Link>
+      </div>
+      <div>
+        <h1>Cotations et commandes sur devis</h1>
+        <p>Demandez un devis à un fournisseur de l’Annuaire Pro, comparez, puis transformez-le en commande.</p>
+      </div>
       {supplierId && (
         <QuoteRequest key={supplierId} supplierId={supplierId} supplierName={supplierName}
           onSent={() => { setParams({}); setDirection('sent'); setPage(1); reload(); }} />
       )}
-      <label className="block max-w-xs">
+      <label className="max-w-xs">
         Dossiers
         <select className={input} value={direction} onChange={(event) => {
           setDirection(event.target.value === 'sent' ? 'sent' : 'received');
@@ -75,12 +81,12 @@ export default function SupplierQuotes() {
           <option value="received">Demandes reçues</option>
         </select>
       </label>
-      {failure && <p role="alert">{failure} <button className="underline" onClick={reload}>Réessayer</button></p>}
+      {failure && <p role="alert">{failure} <button className="bm-pro-link" onClick={reload}>Réessayer</button></p>}
       {!failure && !list && <p role="status">Chargement…</p>}
       {list?.quotes.length === 0 && <p>Aucun dossier sur cette page.</p>}
       {list?.quotes.map((quote) => <QuoteCard key={quote.id} quote={quote} sent={direction === 'sent'} onChange={reload} />)}
       {list && (page > 1 || list.hasMore) && (
-        <nav aria-label="Pages des cotations" className="flex gap-2">
+        <nav aria-label="Pages des cotations">
           <button className={button} disabled={page === 1} onClick={() => setPage(page - 1)}>Précédente</button>
           <button className={button} disabled={!list.hasMore} onClick={() => setPage(page + 1)}>Suivante</button>
         </nav>
@@ -114,14 +120,14 @@ function QuoteRequest({ supplierId, supplierName, onSent }: { supplierId: string
   }
 
   return (
-    <form onSubmit={send} className="space-y-2 rounded-lg border border-gray-400 p-4">
-      <h2 className="text-lg font-semibold">Nouvelle demande de cotation{supplierName && ` · ${supplierName}`}</h2>
+    <form onSubmit={send}>
+      <h2>Nouvelle demande de cotation{supplierName && ` · ${supplierName}`}</h2>
       {failure && <p role="alert">{failure}</p>}
-      <fieldset disabled={busy} className="space-y-2">
-        <label className="block">Besoin<textarea className={input} name="need" required minLength={5} maxLength={2000} /></label>
-        <label className="block">Quantité<input className={input} name="quantity" type="number" required min={1} max={1000000} /></label>
-        <label className="block">Lieu de livraison ou de prestation<input className={input} name="location" required maxLength={180} /></label>
-        <label className="block">Délai souhaité<input className={input} name="requestedBy" required maxLength={180} /></label>
+      <fieldset disabled={busy}>
+        <label>Besoin<textarea className={input} name="need" required minLength={5} maxLength={2000} /></label>
+        <label>Quantité<input className={input} name="quantity" type="number" required min={1} max={1000000} /></label>
+        <label>Lieu de livraison ou de prestation<input className={input} name="location" required maxLength={180} /></label>
+        <label>Délai souhaité<input className={input} name="requestedBy" required maxLength={180} /></label>
         <button className={button}>Envoyer la demande</button>
       </fieldset>
     </form>
@@ -153,8 +159,8 @@ function QuoteCard({ quote, sent, onChange }: { quote: Quote; sent: boolean; onC
   }
 
   return (
-    <article className="space-y-2 break-words rounded-lg border border-gray-400 p-4">
-      <h2 className="font-semibold">{sent ? quote.supplierName : quote.buyerName}</h2>
+    <article className="break-words">
+      <h2>{sent ? quote.supplierName : quote.buyerName}</h2>
       <p>{expired && quote.status === 'QUOTED' ? 'Devis expiré' : statuses[quote.status]}</p>
       <p className="whitespace-pre-wrap">{quote.need}</p>
       <p>Quantité {quote.quantity} · {quote.location} · Délai souhaité {quote.requestedBy}</p>
@@ -165,13 +171,13 @@ function QuoteCard({ quote, sent, onChange }: { quote: Quote; sent: boolean; onC
       {failure && <p role="alert">{failure}</p>}
       {!sent && quote.status === 'REQUESTED' && (
         <form onSubmit={(event) => { event.preventDefault(); void act('response', new FormData(event.currentTarget)); }}>
-          <fieldset disabled={busy} className="space-y-2">
-            <label className="block">Total à payer en FCFA<input className={input} name="total" type="number" min={1} max={2147483647} required /></label>
-            <label className="block">Conditions et délai proposé<textarea className={input} name="terms" minLength={5} maxLength={2000} required /></label>
-            <label className="block">Validité en jours<input className={input} name="validDays" type="number" min={1} max={90} defaultValue={7} required /></label>
+          <fieldset disabled={busy}>
+            <label>Total à payer en FCFA<input className={input} name="total" type="number" min={1} max={2147483647} required /></label>
+            <label>Conditions et délai proposé<textarea className={input} name="terms" minLength={5} maxLength={2000} required /></label>
+            <label>Validité en jours<input className={input} name="validDays" type="number" min={1} max={90} defaultValue={7} required /></label>
             <div className="flex flex-wrap gap-2">
               <button className={button}>Envoyer le devis</button>
-              <button type="button" className="underline" onClick={() => void act('decline')}>Refuser la demande</button>
+              <button type="button" className="bm-pro-link" onClick={() => void act('decline')}>Refuser la demande</button>
             </div>
           </fieldset>
         </form>
@@ -179,7 +185,7 @@ function QuoteCard({ quote, sent, onChange }: { quote: Quote; sent: boolean; onC
       {sent && quote.status === 'QUOTED' && !expired && quote.supplierId && (
         <div className="flex flex-wrap gap-2">
           <button className={button} disabled={busy} onClick={() => void act('accept')}>Accepter et créer la commande</button>
-          <button className="underline" disabled={busy} onClick={() => void act('decline')}>Refuser le devis</button>
+          <button className="bm-pro-link" disabled={busy} onClick={() => void act('decline')}>Refuser le devis</button>
         </div>
       )}
     </article>

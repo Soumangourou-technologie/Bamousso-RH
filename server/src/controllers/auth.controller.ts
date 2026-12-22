@@ -189,8 +189,9 @@ export const forgotPassword = catchAsync(async (req: Request, res: Response) => 
     data: { passwordResetToken: tokenHash, passwordResetExpiresAt: expiresAt },
   });
 
-  // Envoi automatique de l'e-mail via Resend
-  await sendPasswordResetEmail(user.email, `${user.firstName} ${user.lastName}`, rawToken);
+  // Envoi automatique de l'e-mail via Resend. Un échec est journalisé par le mailer,
+  // mais la réponse reste identique pour ne pas révéler si le compte existe.
+  await sendPasswordResetEmail(user.email, `${user.firstName} ${user.lastName}`, rawToken).catch(() => undefined);
 
   return res.json({
     message: "Si le compte existe, un email de réinitialisation a été envoyé."
@@ -246,9 +247,10 @@ export const login = catchAsync(async (req: Request, res: Response, next: NextFu
       message: "Compte en attente d'activation. Veuillez finaliser votre paiement." 
     });
   }
+  // Un employé invité devient actif dès sa première connexion réussie.
   await prisma.user.update({
     where: { id: user.id },
-    data: { isOnline: true }
+    data: { isOnline: true, ...(user.status === "INVITED" ? { status: "ACTIVE" } : {}) }
   });
   issueSession(res, user);
 
@@ -260,7 +262,7 @@ export const login = catchAsync(async (req: Request, res: Response, next: NextFu
       firstName: user.firstName, 
       lastName: user.lastName, 
       companyId: user.companyId,
-      status: (user as any).status,
+      status: user.status === "INVITED" ? "ACTIVE" : (user as any).status,
       permissions: user.customRole?.permissions || [],
       currentLat: user.currentLat,
       currentLng: user.currentLng,

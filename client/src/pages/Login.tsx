@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
 import { Eye, EyeOff, Lock, Mail, ArrowRight, BriefcaseBusiness, GraduationCap, Users } from 'lucide-react';
@@ -16,7 +16,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Login = () => {
   const { register, handleSubmit, watch, formState: { errors } } = useForm<{ email: string; password: string }>();
-  const { login } = useAuth();
+  const { login, user, isLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState('');
@@ -80,6 +80,11 @@ const Login = () => {
     event.currentTarget.style.setProperty('--gy', `${((event.clientY - box.top) / box.height) * 100}%`);
   };
   const untilt = (event: PointerEvent<HTMLDivElement>) => { event.currentTarget.style.setProperty('--rx', '0deg'); event.currentTarget.style.setProperty('--ry', '0deg'); };
+
+  if (!isLoading && user && !loading) {
+    const from = location.state?.from ?? new URLSearchParams(location.search).get('from');
+    return <Navigate to={loginDestination(user.role, from)} replace />;
+  }
 
   return (
     <div className="bm-experience"><ExperienceHeader />

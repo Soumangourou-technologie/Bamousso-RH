@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import api from '../utils/api';
+import '../design-system/pro-pages.css';
 
 type Lesson = { title: string; paragraphs: string[]; resourceUrl?: string };
 type Question = { prompt: string; options: string[]; answer: number };
@@ -13,9 +14,9 @@ type Employee = { id: string; firstName: string; lastName: string; assigned: boo
 const emptyLesson = (): Lesson => ({ title: '', paragraphs: [''] });
 const emptyQuestion = (): Question => ({ prompt: '', options: ['', ''], answer: 0 });
 const newContent = (): Content => ({ title: '', description: '', durationMinutes: 30, lessons: [emptyLesson()], questions: [emptyQuestion()] });
-const field = 'block w-full rounded border border-slate-300 bg-white p-2 text-slate-900';
-const button = 'rounded bg-teal-800 px-4 py-2 font-semibold text-white disabled:opacity-50';
-const card = 'space-y-3 rounded-xl border border-slate-200 bg-white p-5';
+const field = 'bm-pro-field';
+const button = 'bm-pro-btn';
+const card = 'bm-pro-card';
 
 function message(error: unknown) {
   return isAxiosError(error) && typeof error.response?.data?.message === 'string'
@@ -23,12 +24,10 @@ function message(error: unknown) {
 }
 
 function Frame({ title, children }: { title: string; children: ReactNode }) {
-  return <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8">
-    <div className="mx-auto max-w-3xl space-y-5">
-      <Link className="text-teal-800 underline" to="/academie">Retour à l’Académie</Link>
-      <h1 className="text-3xl font-bold">{title}</h1>
-      {children}
-    </div>
+  return <main className="bm-pro" style={{ maxWidth: 820 }}>
+    <div className="bm-pro-nav"><Link to="/academie">Retour à l’Académie</Link></div>
+    <h1>{title}</h1>
+    {children}
   </main>;
 }
 
