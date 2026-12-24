@@ -1,6 +1,9 @@
 {
   "version": 2,
   "outputDirectory": "dist",
+  "crons": [
+    { "path": "/api/cron/absences", "schedule": "0 22 * * 1-5" }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

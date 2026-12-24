@@ -106,10 +106,10 @@ const RolesPage = () => {
       <motion.div 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex justify-between items-center"
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
-          <h1 className="text-4xl font-black text-white tracking-tight flex items-center gap-4">
+          <h1 className="text-3xl sm:text-4xl font-black text-text-primary tracking-tight flex items-center gap-4">
             <Shield className="w-10 h-10 text-brand-primary" />
             Rôles & Permissions
           </h1>
