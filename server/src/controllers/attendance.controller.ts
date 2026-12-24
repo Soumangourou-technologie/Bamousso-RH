@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import prisma from "../utils/prisma.js";
 import { notifyAdmins } from "../utils/notifications.js";
+import { markMissingAbsences } from "../utils/autoAbsence.js";
+import { logger } from "../utils/logger.js";
 
 // L'employé pointe son arrivée ou son départ
 export const toggleClock = async (req: Request, res: Response): Promise<any> => {
@@ -29,18 +31,21 @@ export const toggleClock = async (req: Request, res: Response): Promise<any> => 
       }
     });
 
-    if (!attendance) {
+    // Une absence posée automatiquement ne bloque pas un pointage tardif :
+    // la journée redevient une arrivée normale.
+    const autoAbsence = attendance && attendance.status === "ABSENT" && !attendance.checkIn ? attendance : null;
+
+    if (!attendance || autoAbsence) {
       // Pointage d'arrivée (Check In)
-      attendance = await prisma.attendance.create({
-        data: {
-          employeeId: userId,
-          date: new Date(),
-          checkIn: new Date(),
-          status: "PRESENT",
-          latitude,
-          longitude
-        }
-      });
+      const arrival = {
+        checkIn: new Date(),
+        status: autoAbsence ? "LATE" : "PRESENT",
+        latitude,
+        longitude
+      };
+      attendance = autoAbsence
+        ? await prisma.attendance.update({ where: { id: autoAbsence.id }, data: arrival })
+        : await prisma.attendance.create({ data: { employeeId: userId, date: new Date(), ...arrival } });
 
       if (latitude !== null && longitude !== null) {
         await prisma.user.update({
@@ -100,6 +105,14 @@ export const getAttendances = async (req: Request, res: Response): Promise<any> 
         orderBy: { date: 'desc' }
       });
       return res.json(attendances);
+    }
+
+    // Avant d'afficher, on marque absents ceux qui n'ont pas pointé à la fin
+    // de leur horaire. Un échec ici ne doit pas empêcher la consultation.
+    if (user.companyId) {
+      await markMissingAbsences({ companyId: user.companyId }).catch((err) =>
+        logger.error("Absences automatiques : échec du marquage", err)
+      );
     }
 
     // HR/Admin voit tout pour leur entreprise

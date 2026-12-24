@@ -3,15 +3,37 @@ import prisma from '../utils/prisma.js';
 import { frontendUrl } from '../utils/frontendUrl.js';
 import { resend } from '../utils/mailer.js';
 import { logger } from '../utils/logger.js';
+import { markMissingAbsences } from '../utils/autoAbsence.js';
+import crypto from 'node:crypto';
+import { Buffer } from 'node:buffer';
+
+/**
+ * Les tâches planifiées ne s'exécutent que si CRON_SECRET est défini et fourni,
+ * soit par Vercel Cron (Authorization: Bearer <secret>), soit par l'en-tête
+ * x-cron-auth (ou ?secret=, gardé pour les planificateurs déjà réglés ainsi).
+ * Sans secret configuré, tout appel est refusé.
+ */
+export function isCronAuthorized(req: Request): boolean {
+  const expected = process.env.CRON_SECRET;
+  if (!expected) return false;
+  const bearer = typeof req.headers.authorization === 'string' && req.headers.authorization.startsWith('Bearer ')
+    ? req.headers.authorization.slice(7)
+    : undefined;
+  const header = typeof req.headers['x-cron-auth'] === 'string' ? req.headers['x-cron-auth'] : undefined;
+  const query = typeof req.query.secret === 'string' ? req.query.secret : undefined;
+  const given = bearer ?? header ?? query;
+  if (!given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
 
 /**
  * Vérifie les abonnements expirants et envoie des alertes.
  * Devrait être appelé par un Cron Job chaque jour.
  */
 export const checkSubscriptions = async (req: Request, res: Response) => {
-  // Vérification de sécurité (token secret dans l'URL ou header)
-  const cronSecret = req.headers['x-cron-auth'] || req.query.secret;
-  if (cronSecret !== process.env.CRON_SECRET) {
+  if (!isCronAuthorized(req)) {
     return res.status(401).json({ message: "Non autorisé" });
   }
 
@@ -90,8 +112,7 @@ export const checkSubscriptions = async (req: Request, res: Response) => {
  * Nettoie les entreprises abandonnées (pas de paiement après 24h).
  */
 export const cleanupAbandonedCompanies = async (req: Request, res: Response) => {
-  const cronSecret = req.headers['x-cron-auth'] || req.query.secret;
-  if (cronSecret !== process.env.CRON_SECRET) {
+  if (!isCronAuthorized(req)) {
     return res.status(401).json({ message: "Non autorisé" });
   }
 
@@ -129,5 +150,22 @@ export const cleanupAbandonedCompanies = async (req: Request, res: Response) => 
   } catch (error) {
     console.error("Cleanup Cron Error:", error);
     res.status(500).json({ error: "Internal Server Error" });
+  }
+};
+
+/**
+ * Marque absents les salariés qui n'ont pas pointé à la fin de leur horaire.
+ * Appelé chaque soir par Vercel Cron.
+ */
+export const markAbsences = async (req: Request, res: Response) => {
+  if (!isCronAuthorized(req)) {
+    return res.status(401).json({ message: "Non autorisé" });
+  }
+  try {
+    const created = await markMissingAbsences();
+    res.json({ created });
+  } catch (error: any) {
+    logger.error("Cron absences : échec", error?.message);
+    res.status(500).json({ message: "Erreur lors du marquage des absences" });
   }
 };

@@ -5,6 +5,9 @@ import api from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { Navigate } from 'react-router-dom';
 import jsPDF from 'jspdf';
+
+const MONTHS_FR = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const PAY_MODE_FR: Record<string, string> = { MONTHLY: 'Mensuel', DAILY: 'Journalier', HOURLY: 'Horaire', HYBRID: 'Mixte' };
 import autoTable from 'jspdf-autotable';
 
 interface Payslip {
@@ -116,7 +119,7 @@ const Salaries = () => {
       const displayRole = roleMap[payslip.employee.role] || 'Employé';
       doc.text(`Poste : ${payslip.employee.jobTitle || displayRole}`, 14, startY + lineSpace);
       doc.text(`Période : ${new Date(payslip.periodStart).toLocaleDateString('fr-FR')} - ${new Date(payslip.periodEnd).toLocaleDateString('fr-FR')}`, 14, startY + lineSpace * 2);
-      doc.text(`Moyen de paiement : ${payslip.paymentMethod}`, 14, startY + lineSpace * 3);
+      doc.text(`Mode de paie : ${PAY_MODE_FR[payslip.paymentMethod] ?? payslip.paymentMethod}`, 14, startY + lineSpace * 3);
       
       const formatAmount = (num: number) => Math.round(num || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
@@ -172,36 +175,37 @@ const Salaries = () => {
       <motion.div 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex justify-between items-center"
+        className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"
       >
-        <div>
-          <h1 className="text-4xl font-black text-white tracking-tight">Tableau de bord Paie</h1>
-          <p className="text-gray-400 font-medium mt-1">Automatisation et suivi des rémunérations</p>
+        <div className="min-w-0">
+          <h1 className="text-3xl sm:text-4xl font-black text-text-primary tracking-tight">Tableau de bord Paie</h1>
+          <p className="text-text-secondary font-medium mt-1">Automatisation et suivi des rémunérations</p>
         </div>
-        <div className="flex items-center gap-4 bg-white dark:bg-[#1f1f1f]/5 p-2 rounded-2xl border border-white/10">
+        {/* Sur mobile, les sélecteurs et le bouton passent sous le titre et vont à la ligne au besoin. */}
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4 bg-surface-panel p-2 rounded-2xl border border-surface-border w-full lg:w-auto">
           <select 
             value={targetMonth} 
             onChange={e => setTargetMonth(e.target.value)}
-            className="bg-transparent text-white font-bold outline-none cursor-pointer p-2"
+            className="bg-transparent text-text-primary font-bold outline-none cursor-pointer p-2"
           >
             {Array.from({length: 12}, (_, i) => {
               const m = String(i + 1).padStart(2, '0');
-              return <option key={m} value={m} className="bg-gray-800">Mois {m}</option>
+              return <option key={m} value={m} className="bg-surface-panel text-text-primary">{MONTHS_FR[i]}</option>
             })}
           </select>
           <select 
             value={targetYear} 
             onChange={e => setTargetYear(e.target.value)}
-            className="bg-transparent text-white font-bold outline-none cursor-pointer p-2 border-l border-white/10"
+            className="bg-transparent text-text-primary font-bold outline-none cursor-pointer p-2 border-l border-surface-border"
           >
             {[2024, 2025, 2026, 2027].map(y => (
-              <option key={y} value={y} className="bg-gray-800">{y}</option>
+              <option key={y} value={y} className="bg-surface-panel text-text-primary">{y}</option>
             ))}
           </select>
           <button 
             disabled={isLoading}
             onClick={handleGeneratePay}
-            className="bg-brand-primary text-white px-6 py-3 rounded-xl font-black text-sm uppercase tracking-widest shadow-lg shadow-brand-primary/20 flex items-center gap-2 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+            className="ml-auto bg-brand-primary text-white px-4 sm:px-6 py-3 rounded-xl font-black text-sm uppercase tracking-widest whitespace-nowrap shadow-lg shadow-brand-primary/20 flex items-center gap-2 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
           >
             {isLoading ? <span className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" /> : <Play className="w-4 h-4 fill-current" />}
             Lancer le calcul
@@ -213,17 +217,17 @@ const Salaries = () => {
         <div className="glass-card p-8 rounded-4xl border border-white/5 bg-linear-to-br from-emerald-600/10 to-emerald-900/10">
           <Wallet className="w-8 h-8 text-emerald-500 mb-6" />
           <p className="text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Masse Salariale Générée</p>
-          <p className="text-3xl font-black text-white tracking-tighter">{formatAmount(totalMasse)} FCFA</p>
+          <p className="text-3xl font-black text-text-primary tracking-tighter">{formatAmount(totalMasse)} FCFA</p>
         </div>
         <div className="glass-card p-8 rounded-4xl border border-white/5 bg-linear-to-br from-blue-600/10 to-blue-900/10">
           <FileText className="w-8 h-8 text-blue-500 mb-6" />
           <p className="text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Fiches de paie</p>
-          <p className="text-3xl font-black text-white tracking-tighter">{payslips.length}</p>
+          <p className="text-3xl font-black text-text-primary tracking-tighter">{payslips.length}</p>
         </div>
         <div className="glass-card p-8 rounded-4xl border border-white/5">
           <Calendar className="w-8 h-8 text-brand-accent mb-6" />
           <p className="text-[10px] font-black text-gray-500 dark:text-gray-400 uppercase tracking-widest mb-1">Dernière génération</p>
-          <p className="text-xl font-black text-white tracking-tighter mt-2">
+          <p className="text-xl font-black text-text-primary tracking-tighter mt-2">
             {payslips.length > 0 ? new Date(payslips[0].createdAt).toLocaleDateString('fr-FR') : '--'}
           </p>
         </div>
@@ -231,7 +235,7 @@ const Salaries = () => {
 
       <div className="glass-card p-10 rounded-[2.5rem] border border-white/5">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl font-black text-white">Historique des Paies</h2>
+          <h2 className="text-2xl font-black text-text-primary">Historique des Paies</h2>
           <button className="px-4 py-2 bg-white dark:bg-[#1f1f1f]/5 rounded-xl text-sm font-bold text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:text-white transition-all flex items-center gap-2">
             <Download className="w-4 h-4" /> Exporter tout (PDF)
           </button>
@@ -256,16 +260,16 @@ const Salaries = () => {
               {payslips.map(ps => (
                 <tr key={ps.id} className="group hover:bg-white dark:bg-[#1f1f1f]/2 transition-colors">
                   <td className="py-6">
-                    <span className="text-white font-bold">{new Date(ps.periodStart).toLocaleDateString('fr-FR', {month: 'short', year: 'numeric'})}</span>
+                    <span className="text-text-primary font-bold">{new Date(ps.periodStart).toLocaleDateString('fr-FR', {month: 'short', year: 'numeric'})}</span>
                   </td>
                   <td className="py-6">
                     <div className="flex flex-col">
-                      <span className="text-white font-bold">{ps.employee.firstName} {ps.employee.lastName}</span>
+                      <span className="text-text-primary font-bold">{ps.employee.firstName} {ps.employee.lastName}</span>
                       <span className="text-xs text-gray-500 dark:text-gray-400">{ps.employee.jobTitle || (ps.employee.role === 'HR_MANAGER' ? 'Directeur RH' : ps.employee.role === 'HR_ASSISTANT' ? 'Assistant RH' : ps.employee.role === 'COMMERCIAL' ? 'Commercial' : 'Employé')}</span>
                     </div>
                   </td>
                   <td className="py-6">
-                    <span className="bg-brand-primary/10 text-brand-primary px-2 py-1 rounded text-[10px] font-black">{ps.paymentMethod}</span>
+                    <span className="bg-brand-primary/10 text-brand-primary px-2 py-1 rounded text-[10px] font-black">{PAY_MODE_FR[ps.paymentMethod] ?? ps.paymentMethod}</span>
                   </td>
                   <td className="py-6 text-right">
                     <div className="flex flex-col items-end">

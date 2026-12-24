@@ -107,10 +107,10 @@ const Explanations = () => {
       <motion.div 
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex justify-between items-center"
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
-          <h1 className="text-4xl font-black text-white tracking-tight">Demandes d'Explication</h1>
+          <h1 className="text-3xl sm:text-4xl font-black text-text-primary tracking-tight">Demandes d'Explication</h1>
           <p className="text-gray-400 font-medium mt-1">Gérez les procédures disciplinaires avec rigueur et transparence.</p>
         </div>
         {isAdmin && (

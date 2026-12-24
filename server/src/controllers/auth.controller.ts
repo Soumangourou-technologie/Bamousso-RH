@@ -7,7 +7,8 @@ import prisma from "../utils/prisma.js";
 import { z } from "zod";
 import { catchAsync } from '../utils/catchAsync.js';
 import { sendPasswordResetEmail } from '../utils/mailer.js';
-import { uploadToSupabase } from '../utils/supabase.js';
+import { uploadToStorage } from '../utils/supabase.js';
+import { logger } from '../utils/logger.js';
 
 import { sealRegistrationHash } from '../utils/registrationPassword.js';
 
@@ -405,8 +406,11 @@ export const updateOwnAvatar = catchAsync(async (req: Request, res: Response) =>
   if (file.size > AVATAR_MAX_BYTES) {
     return res.status(400).json({ message: "Image trop lourde (3 Mo maximum)." });
   }
-  const avatarUrl = await uploadToSupabase(file as any);
-  if (!avatarUrl) return res.status(502).json({ message: "L'envoi de la photo a échoué. Réessayez." });
+  const { url: avatarUrl, reason } = await uploadToStorage(file as any);
+  if (!avatarUrl) {
+    logger.error("Photo de profil : envoi vers le stockage refusé", { reason, userId });
+    return res.status(502).json({ message: `L'envoi de la photo a échoué${reason ? ` (${reason})` : ''}. Réessayez.` });
+  }
   const user = await prisma.user.update({ where: { id: userId }, data: { avatarUrl }, select: { avatarUrl: true } });
   res.json({ message: "Photo mise à jour.", avatarUrl: user.avatarUrl });
 });
