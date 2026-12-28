@@ -132,7 +132,7 @@ export function PersonalWorkspace() {
   return <Frame title={`Mon espace personnel${user?.firstName ? ` · ${user.firstName}` : ''}`} description="Trouvez une opportunité, préparez votre candidature et développez vos compétences.">
     <div className="flex flex-wrap gap-3">
       <Link className={button} to="/emploi">Voir les offres d’emploi</Link>
-      <Link className={button} to="/academie">Suivre une formation</Link>
+      <Link className={button} to="/academie">Bamousso Académie</Link>
     </div>
     <section className={box}>
       <h2 className="text-xl font-bold text-text-primary">Mon profil candidat et mon CV</h2>

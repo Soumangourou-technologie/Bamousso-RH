@@ -101,7 +101,7 @@ const Login = () => {
             <p className="bml-sub">Chaque connexion reprend le fil là où vous l’avez laissé. <small>Passez la souris sur les cordes.</small></p>
             <ul className="bml-chips">
               <li><BriefcaseBusiness size={15} />Emploi</li>
-              <li><GraduationCap size={15} />Formation</li>
+              <li><GraduationCap size={15} />Bamousso Académie</li>
               <li><Users size={15} />Gestion RH</li>
             </ul>
           </div>

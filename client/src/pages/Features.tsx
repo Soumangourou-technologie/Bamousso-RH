@@ -24,7 +24,7 @@ export const FEATURE_MODULES = [
   { icon: Calculator, title: 'Comptabilité et notes de frais' },
   { icon: BarChart3, title: 'Tableaux de bord et statistiques RH' },
   { icon: BriefcaseBusiness, title: 'Recrutement et CV' },
-  { icon: GraduationCap, title: 'Formation — Bamousso Académie' },
+  { icon: GraduationCap, title: 'Bamousso Académie' },
   { icon: Store, title: 'Annuaire professionnel et fournisseurs' },
   { icon: LifeBuoy, title: 'Administration et assistance' },
 ];
