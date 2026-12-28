@@ -25,7 +25,7 @@ function message(error: unknown) {
 
 function Frame({ title, children }: { title: string; children: ReactNode }) {
   return <main className="bm-pro" style={{ maxWidth: 820 }}>
-    <div className="bm-pro-nav"><Link to="/academie">Retour à l’Académie</Link></div>
+    <div className="bm-pro-nav"><Link to="/academie">Retour à Bamousso Académie</Link></div>
     <h1>{title}</h1>
     {children}
   </main>;

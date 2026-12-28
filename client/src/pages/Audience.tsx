@@ -12,7 +12,7 @@ export default function Audience({ kind }: { kind: 'personal' | 'company' }) {
   const services = personal ? [
     { icon: BriefcaseBusiness, title: 'Trouvez votre prochaine opportunité', description: 'Consultez les offres publiées par les entreprises et candidatez par e-mail.', path: '/emploi', action: 'Voir les offres' },
     { icon: FileText, title: 'Faites découvrir votre profil', description: 'Déposez votre CV et choisissez de le rendre visible aux recruteurs depuis votre espace personnel.', path: workspace, action: 'Gérer mon CV' },
-    { icon: GraduationCap, title: 'Apprenez, à votre rythme', description: 'Explorez les formations de l’Académie et développez vos compétences.', path: '/academie', action: 'Explorer les formations' },
+    { icon: GraduationCap, title: 'Apprenez, à votre rythme', description: 'Explorez les formations de Bamousso Académie et développez vos compétences.', path: '/academie', action: 'Découvrir Bamousso Académie' },
   ] : [
     { icon: Users, title: 'Prenez soin de vos équipes', description: 'Centralisez les présences, les congés, les documents et la gestion RH.', path: '/dashboard/admin', action: 'Accéder à la gestion RH' },
     { icon: BriefcaseBusiness, title: 'Rencontrez vos futurs talents', description: 'Publiez vos offres et recherchez les candidats qui partagent leur CV.', path: '/espace-entreprise/recrutement', action: 'Ouvrir le recrutement' },

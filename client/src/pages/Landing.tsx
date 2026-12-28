@@ -23,7 +23,7 @@ const audiences = [
 const shortcuts = [
   { title: 'Offres d’emploi', icon: BriefcaseBusiness, path: '/emploi' },
   { title: 'Annuaire Pro', icon: Store, path: '/annuaire-pro' },
-  { title: 'Formations', icon: GraduationCap, path: '/academie' },
+  { title: 'Bamousso Académie', icon: GraduationCap, path: '/academie' },
 ];
 
 const tutorials = [
@@ -47,12 +47,12 @@ const questions = [
   },
   {
     title: 'Puis-je inscrire mon équipe à une formation ?',
-    answer: 'Oui. Depuis l’Académie, un administrateur d’entreprise peut ouvrir « Former mon équipe », inscrire ses collaborateurs et suivre leur progression.',
+    answer: 'Oui. Depuis Bamousso Académie, un administrateur d’entreprise peut ouvrir « Former mon équipe », inscrire ses collaborateurs et suivre leur progression.',
   },
 ];
 
 const contactFallback = '2250706045256';
-const ribbon = ['Emploi', 'Formation', 'Gestion RH', 'Annuaire Pro', 'Recrutement', 'Côte d’Ivoire'];
+const ribbon = ['Emploi', 'Bamousso Académie', 'Gestion RH', 'Annuaire Pro', 'Recrutement', 'Côte d’Ivoire'];
 
 // Halo lumineux qui suit le pointeur sur les cartes (simple variable CSS, sans re-rendu React).
 const followPointer = (event: PointerEvent<HTMLElement>) => {

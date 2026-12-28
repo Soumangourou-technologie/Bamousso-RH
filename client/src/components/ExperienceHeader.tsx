@@ -15,7 +15,7 @@ export default function ExperienceHeader() {
       <NavLink to="/particulier">Particulier</NavLink>
       <NavLink to="/entreprise">Entreprise</NavLink>
       <NavLink to="/fonctionnalites">Fonctionnalités</NavLink>
-      <NavLink to="/academie">Académie</NavLink>
+      <NavLink to="/academie">Bamousso Académie</NavLink>
       <NavLink to="/annuaire-pro">Annuaire Pro</NavLink>
     </nav>
     <div className="bm-nav-actions">

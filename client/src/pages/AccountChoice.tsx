@@ -23,7 +23,7 @@ export default function AccountChoice() {
         </section>
         <section className={box}>
           <h2 className="text-xl font-bold text-text-primary">Compte personnel</h2>
-          <p>Consultez les offres d’emploi, déposez votre CV et suivez les formations de l’Académie.</p>
+          <p>Consultez les offres d’emploi, déposez votre CV et suivez les formations de Bamousso Académie.</p>
           <Link className={button} to="/register/personnel" state={state}>Créer un compte personnel</Link>
         </section>
       </div>
