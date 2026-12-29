@@ -10,6 +10,11 @@ import { generateSubscriptionPDF } from '../utils/pdfGenerator.js';
 import { calculateTotalAmount, PlanType, BillingCycle } from '../shared/pricing.js';
 import { DEFAULT_FRONTEND_URL, frontendUrl } from '../utils/frontendUrl.js';
 
+// L'ancienne adresse pay.genius.ci est fermée (« Site en maintenance », 404), constaté le 29/12/2026.
+// Surchargeable par GENIUSPAY_API_URL si le prestataire change encore d'adresse.
+const geniusPayApi = () =>
+  (process.env.GENIUSPAY_API_URL?.trim() || 'https://geniuspay.ci/api/v1/merchant').replace(/\/+$/, '');
+
 /**
  * Traite un paiement réussi (crée l'entreprise & l'utilisateur pour une nouvelle inscription, 
  * ou active l'abonnement pour une entreprise existante)
@@ -277,7 +282,7 @@ export const initiatePayment = async (req: Request, res: Response) => {
 
     await logger.info("Initialisation du paiement GeniusPay", { amount: calculatedAmount, isNewRegistration }, "PaymentController");
 
-    const response = await axios.post('https://pay.genius.ci/api/v1/merchant/payments', {
+    const response = await axios.post(`${geniusPayApi()}/payments`, {
       amount: calculatedAmount,
       description: description || `Abonnement Bamousso RH - Formule ${normalizedPlan}`,
       currency: "XOF",
@@ -294,7 +299,8 @@ export const initiatePayment = async (req: Request, res: Response) => {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         'Idempotency-Key': idempotencyKey || crypto.randomUUID()
-      }
+      },
+      timeout: 15000,
     });
 
     if (response.data && response.data.data && response.data.data.checkout_url) {
@@ -325,7 +331,10 @@ export const initiatePayment = async (req: Request, res: Response) => {
     throw new Error(response.data.message || "Réponse invalide de GeniusPay");
 
   } catch (error: any) {
-    await logger.error("GeniusPay Initiation Error", { status: error.response?.status }, "PaymentController");
+    await logger.error("GeniusPay Initiation Error", {
+      status: error.response?.status,
+      code: error.response?.data?.error?.code || error.code, // ex. INVALID_API_KEY, ENOTFOUND
+    }, "PaymentController");
     
     res.status(500).json({ 
       success: false, 
@@ -340,7 +349,7 @@ async function verifyMerchantPayment(reference: unknown) {
   const apiKey = process.env.GENIUSPAY_KEY;
   const apiSecret = process.env.GENIUSPAY_SECRET;
   if (!apiKey || !apiSecret) return { success: false };
-  const response = await axios.get(`https://pay.genius.ci/api/v1/merchant/payments/${encodeURIComponent(reference)}`, {
+  const response = await axios.get(`${geniusPayApi()}/payments/${encodeURIComponent(reference)}`, {
     headers: { 'X-API-Key': apiKey, 'X-API-Secret': apiSecret },
     timeout: 10000,
   });
