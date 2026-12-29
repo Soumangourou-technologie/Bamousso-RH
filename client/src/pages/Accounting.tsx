@@ -8,6 +8,7 @@ import api from '../utils/api';
 import FneSales from '../components/accounting/FneSales';
 import ExpenseList from '../components/accounting/ExpenseList';
 import TransactionList from '../components/accounting/TransactionList';
+import FinancingReportPanel from '../components/accounting/FinancingReportPanel';
 import { saveAs } from 'file-saver';
 import toast from 'react-hot-toast';
 
@@ -16,7 +17,7 @@ const Accounting = () => {
   const roleSeesTreasury = ['COMPANY_ADMIN', 'HR_MANAGER', 'HR_ASSISTANT', 'RH', 'COMPTABLE', 'SUPER_ADMIN'].includes(user?.role || '');
   const permissions = user?.permissions ?? [];
   const canSeeTreasury = roleSeesTreasury || permissions.includes('view_accounting') || permissions.includes('manage_accounting');
-  const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES' | 'FNE'>(canSeeTreasury ? 'TRESO' : 'EXPENSES');
+  const [activeTab, setActiveTab] = useState<'TRESO' | 'EXPENSES' | 'FNE' | 'PMU'>(canSeeTreasury ? 'TRESO' : 'EXPENSES');
   const [stats, setStats] = useState({ monthIncome: 0, monthExpense: 0, pendingExpenseReports: 0 });
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [exporting, setExporting] = useState(false);
@@ -139,6 +140,7 @@ const Accounting = () => {
     ...(canSeeTreasury ? [{ id: 'TRESO' as const, label: 'Trésorerie' }] : []),
     { id: 'EXPENSES' as const, label: 'Notes de frais', badge: stats.pendingExpenseReports },
     ...(canIssueFne ? [{ id: 'FNE' as const, label: 'Factures FNE' }] : []),
+    ...(canSeeTreasury ? [{ id: 'PMU' as const, label: 'Financement PMU' }] : []),
   ];
   const refreshStats = () => setRefreshTrigger(prev => prev + 1);
 
@@ -147,7 +149,7 @@ const Accounting = () => {
       <motion.header initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="bm-acc-head">
         <div>
           <h1>{canSeeTreasury ? 'Comptabilité' : 'Mes notes de frais'}</h1>
-          <p className="bm-acc-sub">{canSeeTreasury ? 'Trésorerie, notes de frais et factures normalisées, au même endroit.' : 'Déclarez vos dépenses professionnelles et suivez leur remboursement.'}</p>
+          <p className="bm-acc-sub">{canSeeTreasury ? 'Trésorerie, notes de frais, factures normalisées et dossier de financement, au même endroit.' : 'Déclarez vos dépenses professionnelles et suivez leur remboursement.'}</p>
         </div>
         {canSeeTreasury && (
           <button type="button" onClick={handleExport} disabled={exporting} className="bm-acc-btn is-ghost">
@@ -195,6 +197,7 @@ const Accounting = () => {
         {activeTab === 'TRESO' && canSeeTreasury && <TransactionList refreshTrigger={refreshTrigger} onChange={refreshStats} />}
         {activeTab === 'EXPENSES' && <ExpenseList refreshTrigger={refreshTrigger} onChange={refreshStats} />}
         {activeTab === 'FNE' && canIssueFne && <FneSales />}
+        {activeTab === 'PMU' && canSeeTreasury && <FinancingReportPanel refreshTrigger={refreshTrigger} />}
       </motion.div>
     </div>
   );
