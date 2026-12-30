@@ -75,7 +75,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [onlineCompanies, setOnlineCompanies] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!user || user.role === "PERSONAL" || !supabase.channel || typeof supabase.channel !== 'function') return;
+    if (company?.subscriptionStatus === "DISCOVERY" || !user || user.role === "PERSONAL" || !supabase.channel || typeof supabase.channel !== 'function') return;
 
     const presenceChannel = supabase.channel('bamousso-global-presence', {
       config: {
@@ -118,7 +118,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       void supabase.removeChannel(presenceChannel);
     };
-  }, [user?.id]);
+  }, [user?.id, company?.subscriptionStatus]);
   // --------------------------------
 
   // Au chargement, on vérifie si l'utilisateur a une session valide via cookie HttpOnly

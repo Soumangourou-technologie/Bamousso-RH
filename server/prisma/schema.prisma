@@ -21,7 +21,7 @@ model Company {
   isActive Boolean @default(true)
   logoUrl  String? // Logo de l'entreprise
 
-  subscriptionStatus String    @default("ACTIVE") // ACTIVE | PAST_DUE | SUSPENDED
+  subscriptionStatus String    @default("ACTIVE") // DISCOVERY | ACTIVE | PAST_DUE | SUSPENDED
   subscriptionEndsAt DateTime?
   trialEndsAt        DateTime? // Fin de la période d'essai (7j)
   plan               String    @default("FITINI") // FITINI | LOUBA | KORO
@@ -155,7 +155,29 @@ model DisciplinaryCase {
 }
 
 /// Modèle Paiement (Payment)
+model RefundRequest {
+  id             String   @id @default(uuid())
+  paymentId      String   @unique
+  payment        Payment  @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  requestedBy    String
+  reason         String
+  comment        String?
+  status         String   @default("REQUESTED")
+  reviewedBy     String?
+  reviewedAt     DateTime?
+  response       String?
+  refundedAt     DateTime?
+  createdAt      DateTime @default(now())
+
+  @@index([status, createdAt])
+}
+
 model Payment {
+  refund         RefundRequest?
+  paidAt         DateTime?
+  billingCycle   String?
+  kind           String? // SUBSCRIPTION or ADD_ON. Null for historical entries.
+  providerRef    String?
   id            String  @id @default(uuid())
   amount        Float // Montant de la transaction
   currency      String  @default("XOF")

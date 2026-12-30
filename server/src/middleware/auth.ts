@@ -10,7 +10,7 @@ export interface AuthRequest extends Request {
   };
 }
 
-const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, res: Response, next: NextFunction) => {
+const authenticateWith = (allowPersonal: boolean, billingOnly = false) => async (req: AuthRequest, res: Response, next: NextFunction) => {
   const token = req.cookies?.token || req.header("Authorization")?.replace("Bearer ", "");
 
   if (!token) {
@@ -40,7 +40,7 @@ const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, re
       where: { id: decoded?.id },
       select: {
         role: true, companyId: true, status: true, tokenVersion: true,
-        company: { select: { isActive: true, isLocked: true, trialEndsAt: true } },
+        company: { select: { isActive: true, isLocked: true, trialEndsAt: true, subscriptionStatus: true, subscriptionEndsAt: true } },
       },
     });
     if (!account || account.status === "INACTIVE" || (decoded.tv ?? 0) !== account.tokenVersion) {
@@ -69,6 +69,10 @@ const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, re
       }
       const sessionPath = req.originalUrl.split('?')[0].replace(/\/$/, '');
       const isSessionEndpoint = sessionPath === '/api/auth/me' || sessionPath === '/api/auth/logout';
+      // Only explicitly mounted billing routes accept a restricted company session.
+      const billingAdmin = billingOnly && account.role === "COMPANY_ADMIN";
+      if (billingAdmin && ((company.isActive && !company.isLocked) ||
+          (company.subscriptionStatus === "SUSPENDED" && company.isLocked))) return next();
       if (!company.isActive) {
         if (!isSessionEndpoint) {
           return res.status(403).json({ message: "Compte en attente d'activation. Veuillez finaliser votre paiement." });
@@ -90,6 +94,10 @@ const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, re
           message: "Accès suspendu : l'entreprise est verrouillée (abonnement / non-paiement).",
         });
       }
+      if (!isSessionEndpoint && (["DISCOVERY", "PENDING", "SUSPENDED"].includes(company.subscriptionStatus)
+          || (company.subscriptionEndsAt && company.subscriptionEndsAt <= new Date()))) {
+        return res.status(402).json({ code: "SUBSCRIPTION_REQUIRED", message: "Activez votre abonnement pour utiliser cette fonctionnalité." });
+      }
     }
 
     next();
@@ -100,7 +108,8 @@ const authenticateWith = (allowPersonal: boolean) => async (req: AuthRequest, re
   }
 };
 
-export const authenticate =authenticateWith(false);
+export const authenticate = authenticateWith(false);
+export const authenticateBilling = authenticateWith(false, true);
 export const authenticateAccount = authenticateWith(true);
 
 export const authorize = (roles: string[]) => {

@@ -139,6 +139,12 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
         </div>
 
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto custom-scrollbar">
+          {(user.role === 'COMPANY_ADMIN' || isSuperAdmin) && (
+            <Link to={isSuperAdmin ? '/dashboard/super-admin/remboursements' : '/remboursement'}
+              className="block p-3.5 rounded-2xl text-sm font-bold hover:bg-black/5 dark:hover:bg-white/5">
+              {isSuperAdmin ? 'Remboursements' : 'Demande de remboursement'}
+            </Link>
+          )}
           <Link to={dashboardPath} className={`flex items-center gap-3 p-3.5 rounded-2xl transition-all duration-300 font-bold text-sm ${location.pathname === dashboardPath ? 'bg-brand-primary text-white shadow-lg shadow-brand-primary/20 scale-[1.02]' : 'hover:bg-black/5 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'}`}>
             <LayoutDashboard className="w-5 h-5" />
             Tableau de bord

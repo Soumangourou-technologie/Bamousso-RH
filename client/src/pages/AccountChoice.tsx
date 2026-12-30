@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '../utils/api';
+import { useAuth } from '../context/AuthContext';
+import { loginDestination } from '../utils/navigation';
 import ExperienceHeader from '../components/ExperienceHeader';
 
 const box = 'space-y-4 rounded-2xl border border-surface-border bg-surface-panel p-6';
@@ -18,7 +20,7 @@ export default function AccountChoice() {
       <div className="grid gap-4 md:grid-cols-2">
         <section className={box}>
           <h2 className="text-xl font-bold text-text-primary">Compte entreprise</h2>
-          <p>Gérez vos équipes, référencez votre activité, trouvez des prestataires et recrutez.</p>
+          <p>Inscrivez-vous gratuitement. Explorez les outils de gestion, puis activez votre abonnement quand vous êtes prêt.</p>
           <Link className={button} to="/register/entreprise" state={state}>Créer un compte entreprise</Link>
         </section>
         <section className={box}>
@@ -34,6 +36,7 @@ export default function AccountChoice() {
 
 export function PersonalRegistration() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const { state } = useLocation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -43,8 +46,9 @@ export function PersonalRegistration() {
     setError('');
     const data = Object.fromEntries(new FormData(event.currentTarget));
     try {
-      await api.post('/auth/register', data);
-      navigate('/login', { replace: true, state: { ...state, personalCreated: true } });
+      const result = await api.post('/auth/register', data);
+      login(result.data.user, null);
+      navigate(loginDestination('PERSONAL', state?.from), { replace: true });
     } catch (err) {
       setError(isAxiosError(err) ? err.response?.data?.message ?? 'Inscription indisponible.' : 'Inscription indisponible.');
     } finally { setBusy(false); }

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { BillingCycle, PlanType, PRICING_PLANS, calculateTotalAmount } from '@shared/pricing';
 
 const Locked = () => {
-  const { company, logout } = useAuth();
+  const { company, user, logout } = useAuth();
   const navigate = useNavigate();
 
   return (
@@ -23,6 +23,8 @@ const Locked = () => {
           )}
         </p>
 
+        {user?.role === 'COMPANY_ADMIN' && company?.subscriptionStatus === 'SUSPENDED' &&
+          <button className="underline mb-5" onClick={() => navigate('/remboursement')}>Demande de remboursement</button>}
         <div className="flex flex-col sm:flex-row gap-3">
           <button
             onClick={() => {

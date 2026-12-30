@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { isAxiosError } from 'axios';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Discovery } from './Discovery';
 import ExperienceHeader from '../components/ExperienceHeader';
 import api, { API_URL } from '../utils/api';
 
@@ -59,8 +60,13 @@ export function CompanyWorkspace() {
     } catch (error) { setError(errorMessage(error)); }
     finally { setBusy(false); }
   }
+  if (company?.subscriptionStatus === 'DISCOVERY') return <Discovery />;
   return <Frame title={company?.name ? `Espace entreprise · ${company.name}` : 'Espace entreprise'} description="Retrouvez les outils de gestion, de visibilité, de recrutement et de formation de votre entreprise.">
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className={box}>
+        <h2 className="text-xl font-bold"><Link className={link} to="/abonnement">Mon abonnement</Link></h2>
+        <Link className={link} to="/remboursement">Demande de remboursement</Link>
+      </section>
       {companyLinks.map(([name, description, path]) => <section className={box} key={path}>
         <h2 className="text-xl font-bold text-text-primary"><Link className={link} to={path}>{name}</Link></h2><p>{description}</p>
         {path === '/annuaire-pro/cotations' && <Link className={link} to="/annuaire-pro/commandes">Voir les commandes</Link>}

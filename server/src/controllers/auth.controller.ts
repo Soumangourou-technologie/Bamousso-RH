@@ -10,7 +10,7 @@ import { sendPasswordResetEmail } from '../utils/mailer.js';
 import { uploadToStorage } from '../utils/supabase.js';
 import { logger } from '../utils/logger.js';
 
-import { sealRegistrationHash } from '../utils/registrationPassword.js';
+import { planForEmployeeCount } from '../shared/pricing.js';
 
 const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email("Format d'email invalide").max(254),
@@ -24,16 +24,10 @@ const loginSchema = z.object({
   password: z.string().min(1, "Le mot de passe est requis").max(200),
 });
 
-const registerCompanySchema = z.object({
-  companyName: z.string().min(2, "Le nom de l'entreprise est requis"),
-  email: z.string().trim().toLowerCase().email("Format d'email invalide"),
-  phone: z.string().min(8, "Numéro de téléphone invalide"),
-  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
-  firstName: z.string().min(1, "Le prénom est requis"),
-  lastName: z.string().min(1, "Le nom est requis"),
-  plan: z.string().optional(),
-  billingCycle: z.enum(['MONTHLY', 'YEARLY']).optional(),
-  extraEmployees: z.coerce.number().optional(),
+const registerCompanySchema = registerSchema.extend({
+  companyName: z.string().trim().min(2).max(150),
+  phone: z.string().trim().min(8).max(30),
+  employeeCount: z.number().int().min(1).max(1000000),
 });
 
 const forgotPasswordSchema = z.object({
@@ -80,15 +74,18 @@ export const register = catchAsync(async (req: Request, res: Response) => {
   const result = registerSchema.safeParse(req.body);
   if (!result.success) return res.status(400).json({ message: "Vérifiez le nom, l’adresse e-mail et le mot de passe (8 caractères minimum)." });
   const { email, password, firstName, lastName } = result.data;
+  if (!process.env.JWT_SECRET) throw new Error("Session indisponible");
   if (await findUserByEmail(email)) {
     return res.status(409).json({ message: "Cet e-mail est déjà utilisé. Connectez-vous à votre compte existant." });
   }
   try {
     const user = await prisma.user.create({
       data: { email, firstName, lastName, password: await bcrypt.hash(password, 10), role: "PERSONAL" },
-      select: { id: true, email: true, role: true },
+      select: { id: true, email: true, role: true, firstName: true, lastName: true, status: true, companyId: true, tokenVersion: true },
     });
-    res.status(201).json({ message: "Compte personnel créé.", user });
+    issueSession(res, user);
+    const { tokenVersion, ...profile } = user;
+    res.status(201).json({ message: "Compte personnel créé.", user: { ...profile, permissions: [] }, company: null });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return res.status(409).json({ message: "Cet e-mail est déjà utilisé. Connectez-vous à votre compte existant." });
@@ -107,7 +104,7 @@ export const registerCompany = catchAsync(async (req: Request, res: Response) =>
       });
     }
 
-    const { companyName, email, phone, password, firstName, lastName, plan, billingCycle, extraEmployees } = result.data;
+    const { companyName, email, phone, password, firstName, lastName, employeeCount } = result.data;
 
     // Vérifier si l'utilisateur existe déjà
     const existingUser = await findUserByEmail(email);
@@ -128,39 +125,28 @@ export const registerCompany = catchAsync(async (req: Request, res: Response) =>
       throw new Error("JWT_SECRET is not defined in environment variables");
     }
 
-    // Générer un token d'inscription temporaire (aucune insertion DB ni envoi d'email avant paiement réel)
-    const pendingRegistrationToken = jwt.sign(
-      { 
-        companyName,
-        email,
-        phone,
-        purpose: "company-registration",
-        passwordEnvelope: sealRegistrationHash(hashedPassword, email),
-        firstName,
-        lastName,
-        plan: plan || "FITINI",
-        billingCycle: billingCycle || "MONTHLY",
-        extraEmployees: extraEmployees || 0
-      },
-      jwtSecret,
-      { expiresIn: "7d" }
-    );
-
-    return res.status(200).json({
-      success: true,
-      message: "Inscription initialisée. Veuillez procéder au paiement pour créer votre espace.",
-      pendingRegistrationToken,
-      registrationData: {
-        companyName,
-        email,
-        phone,
-        firstName,
-        lastName,
-        plan: plan || "FITINI",
-        billingCycle: billingCycle || "MONTHLY",
-        extraEmployees: extraEmployees || 0
-      }
+    const { user, company } = await prisma.$transaction(async tx => {
+      const company = await tx.company.create({
+        data: {
+          name: companyName, plan: planForEmployeeCount(employeeCount),
+          isActive: true, isLocked: false, subscriptionStatus: "DISCOVERY",
+          trialEndsAt: null, subscriptionEndsAt: null,
+        },
+        select: { id: true, name: true, plan: true, subscriptionStatus: true, isActive: true,
+          isLocked: true, billingCycle: true, extraEmployees: true },
+      });
+      const user = await tx.user.create({
+        data: { email, phone, firstName, lastName, password: hashedPassword,
+          companyId: company.id, role: "COMPANY_ADMIN", status: "ACTIVE" },
+        select: { id: true, email: true, firstName: true, lastName: true,
+          companyId: true, role: true, status: true, tokenVersion: true },
+      });
+      await tx.company.update({ where: { id: company.id }, data: { managerId: user.id } });
+      return { company, user };
     });
+    issueSession(res, user);
+    const { tokenVersion, ...profile } = user;
+    return res.status(201).json({ success: true, user: { ...profile, permissions: [] }, company });
   } catch (error: any) {
     console.error("ERREUR CRITIQUE [registerCompany]:", error);
     
@@ -244,7 +230,8 @@ export const login = catchAsync(async (req: Request, res: Response, next: NextFu
   if (user.status === "INACTIVE") {
     return res.status(403).json({ message: "Ce compte a été désactivé. Contactez votre administrateur." });
   }
-  if (user.company && !user.company.isActive && user.role !== 'SUPER_ADMIN') {
+  if (user.company && !user.company.isActive && user.role !== 'SUPER_ADMIN'
+      && !(user.role === 'COMPANY_ADMIN' && user.company.subscriptionStatus === 'SUSPENDED' && user.company.isLocked)) {
     return res.status(403).json({ 
       message: "Compte en attente d'activation. Veuillez finaliser votre paiement." 
     });
