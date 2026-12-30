@@ -30,7 +30,7 @@ export default function Audience({ kind }: { kind: 'personal' | 'company' }) {
         {!user && <Link className="bm-button bm-button-outline" to="/login" state={{ from: workspace }}>J’ai déjà un compte</Link>}
       </div>
       {!personal && <p><Link className="bm-text-link" to="/fonctionnalites">Voir toutes les fonctionnalités<ArrowRight size={16} /></Link></p>}
-      {!personal && <p className="bm-note">L’activation d’un nouveau compte entreprise nécessite la finalisation de l’inscription et du paiement.</p>}
+      {!personal && <p className="bm-note">Créez gratuitement votre espace et explorez les exemples. Un abonnement est nécessaire pour utiliser les outils avec vos données.</p>}
     </div><img src={`/bamousso/${personal ? 'particulier' : 'entreprise'}.webp`} alt={personal ? 'Professionnelle africaine' : 'Équipe au travail'} width="960" height="640" /></div>
     <section className="bm-services" aria-label={personal ? 'Services aux particuliers' : 'Services aux entreprises'}>
       {services.map(({ icon: Icon, title, description, path, action }) => <article className="bm-service" key={path}><span className="bm-service-icon"><Icon size={23} /></span><h2>{title}</h2><p>{description}</p><Link to={path} className="bm-text-link">{action}<ArrowRight size={16} /></Link></article>)}

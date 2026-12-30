@@ -1,7 +1,8 @@
 import { Request, Response } from 'express';
 import axios from 'axios';
 import crypto from 'node:crypto';
-import jwt from 'jsonwebtoken';
+import type { AuthRequest } from '../middleware/auth.js';
+import { recordProviderRefund } from './refund.controller.js';
 import { openRegistrationHash } from '../utils/registrationPassword.js';
 import prisma from '../utils/prisma.js';
 import { logger } from '../utils/logger.js';
@@ -89,7 +90,7 @@ export const processSuccessfulPayment = async (transactionId: string, amount: nu
           amount: numericAmount,
           reference: `BAM-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
           externalId: transactionId.toString(),
-          status: "SUCCESS",
+          status: "SUCCESS", paidAt: new Date(), kind: "SUBSCRIPTION", billingCycle,
           companyId: newCompany.id,
           description: `Abonnement Bamousso RH - Formule ${plan}`,
         }
@@ -132,27 +133,22 @@ export const processSuccessfulPayment = async (transactionId: string, amount: nu
     const plan = (metadata.plan || 'FITINI').toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     const billingCycle = metadata.billingCycle || 'MONTHLY';
 
-    const updateData: any = {
-      subscriptionStatus: "ACTIVE",
-      isActive: true,
-      isLocked: false
+    if (!['FITINI','LOUBA','KORO'].includes(plan) || !['MONTHLY','YEARLY'].includes(billingCycle)
+        || !Number.isSafeInteger(extraEmployees) || extraEmployees < 0) return { success: false };
+    const expected = calculateTotalAmount(plan, billingCycle, extraEmployees)
+      - (isAddOn ? calculateTotalAmount(plan, billingCycle, 0) : 0);
+    if (expected !== numericAmount) return { success: false };
+    const now = new Date();
+    const updateData = isAddOn ? { extraEmployees: { increment: extraEmployees } } : {
+      subscriptionStatus: "ACTIVE", isActive: true, isLocked: false, lockedAt: null,
+      trialEndsAt: null, plan, billingCycle, extraEmployees,
+      subscriptionEndsAt: new Date(now.getTime() + (billingCycle === 'YEARLY' ? 365 : 30) * 86400000),
     };
-
-    if (isAddOn) {
-      updateData.extraEmployees = { increment: extraEmployees };
-    } else {
-      updateData.subscriptionEndsAt = new Date(Date.now() + (billingCycle === 'YEARLY' ? 365 : 30) * 24 * 60 * 60 * 1000);
-      updateData.plan = plan;
-      updateData.billingCycle = billingCycle;
-      if (metadata.extraEmployees !== undefined) {
-        updateData.extraEmployees = extraEmployees;
-      }
-    }
 
     const company = await prisma.$transaction(async tx => {
       const updated = await tx.payment.updateMany({
         where: { externalId: transactionId, companyId, amount: numericAmount, status: "PENDING" },
-        data: { status: "SUCCESS" },
+        data: { status: "SUCCESS", paidAt: now, billingCycle, kind: isAddOn ? "ADD_ON" : "SUBSCRIPTION" },
       });
       if (!updated.count) return null;
       return tx.company.update({
@@ -192,50 +188,30 @@ export const processSuccessfulPayment = async (transactionId: string, amount: nu
 /**
  * Initialise un paiement avec GeniusPay
  */
-export const initiatePayment = async (req: Request, res: Response) => {
+export const initiatePayment = async (req: AuthRequest, res: Response) => {
   try {
-    const { description, companyId, plan, pendingToken } = req.body;
-
-    let regData: jwt.JwtPayload | null = null;
-    if (pendingToken) {
-      try {
-        const secret = process.env.JWT_SECRET;
-        if (!secret) throw new Error('JWT_SECRET absent');
-        const payload = jwt.verify(pendingToken, secret, { algorithms: ['HS256'] });
-        if (typeof payload === 'string' || payload.purpose !== 'company-registration'
-            || typeof payload.email !== 'string' || typeof payload.companyName !== 'string'
-            || typeof payload.passwordEnvelope !== 'string') {
-          throw new Error('Jeton d’inscription invalide');
-        }
-        regData = payload;
-      } catch {
-        return res.status(400).json({ success: false, message: "Inscription expirée ou invalide. Reprenez le formulaire d’inscription." });
-      }
+    const companyId = req.user?.companyId;
+    if (!companyId || companyId !== req.body.companyId || req.body.pendingToken) {
+      return res.status(403).json({ message: "Connectez-vous à votre espace entreprise pour payer." });
     }
-
-    const isNewRegistration = Boolean(regData && regData.companyName && regData.email);
-
-    if (!isNewRegistration && !companyId) {
-      return res.status(400).json({ success: false, message: "Inscription ou ID entreprise requis." });
+    const normalizedPlan = req.body.plan as PlanType;
+    const billingCycle: BillingCycle = req.body.billingCycle ?? 'MONTHLY';
+    const isAddOn = req.body.isAddOn === true;
+    const extraEmployees = Number(req.body.extraEmployees ?? 0);
+    if (!['FITINI', 'LOUBA', 'KORO'].includes(normalizedPlan) || !['MONTHLY','YEARLY'].includes(billingCycle)
+        || !Number.isSafeInteger(extraEmployees) || extraEmployees < 0 || extraEmployees > 1000000
+        || (normalizedPlan === 'KORO' && (extraEmployees || isAddOn))) {
+      return res.status(400).json({ message: "Vérifiez votre formule et votre effectif." });
     }
-
-    const targetPlan = plan || (regData ? regData.plan : 'FITINI');
-    const isAddOn = !isNewRegistration && (req.body.isAddOn === 'true' || req.body.isAddOn === true);
-    const extraEmployees = parseInt(req.body.extraEmployees || (regData ? regData.extraEmployees : 0)) || 0;
-    const billingCycle: BillingCycle = (req.body.billingCycle || (regData ? regData.billingCycle : 'MONTHLY')) === 'YEARLY' ? 'YEARLY' : 'MONTHLY';
-    const idempotencyKey = req.headers['idempotency-key'] as string;
-
-    // Normaliser le nom du plan
-    let normalizedPlan: PlanType = 'FITINI';
-    const rawPlan = String(targetPlan || '').toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-    if (rawPlan.includes('KORO')) {
-      normalizedPlan = 'KORO';
-    } else if (rawPlan.includes('LOUBA')) {
-      normalizedPlan = 'LOUBA';
-    } else if (rawPlan.includes('FITINI')) {
-      normalizedPlan = 'FITINI';
+    if (isAddOn) {
+      const active = await prisma.company.findFirst({ where: {
+        id: companyId, isActive: true, isLocked: false, subscriptionStatus: "ACTIVE",
+        plan: normalizedPlan, billingCycle,
+        OR: [{ subscriptionEndsAt: null }, { subscriptionEndsAt: { gt: new Date() } }],
+      } });
+      if (!active) return res.status(403).json({ message: "Abonnement actif requis pour ajouter des places." });
     }
-
+    const description = (isAddOn ? "Places supplémentaires" : "Abonnement") + " Bamousso · " + normalizedPlan;
     // Calcul sécurisé du montant côté serveur
     let calculatedAmount = 0;
     if (isAddOn) {
@@ -260,34 +236,13 @@ export const initiatePayment = async (req: Request, res: Response) => {
     // Le prestataire de paiement refuse localhost : en local, on renvoie vers le site officiel.
     const cleanFrontendUrl = frontendUrl().replace(/^http:\/\/localhost:\d+$/, DEFAULT_FRONTEND_URL);
 
-    // Métadonnées d'inscription à transmettre à GeniusPay sans créer de compte en DB
-    const metadata: any = {
-      isNewRegistration: isNewRegistration,
-      plan: normalizedPlan,
-      billingCycle: billingCycle,
-      extraEmployees: extraEmployees,
-      isAddOn: isAddOn,
-    };
-
-    if (isNewRegistration) {
-      metadata.companyName = regData.companyName;
-      metadata.email = regData.email;
-      metadata.phone = regData.phone;
-      metadata.firstName = regData.firstName;
-      metadata.lastName = regData.lastName;
-      metadata.passwordEnvelope = regData.passwordEnvelope;
-    } else {
-      metadata.companyId = companyId;
-    }
-
-    await logger.info("Initialisation du paiement GeniusPay", { amount: calculatedAmount, isNewRegistration }, "PaymentController");
-
+    const metadata = { companyId, isNewRegistration: false, plan: normalizedPlan, billingCycle, extraEmployees, isAddOn };
     const response = await axios.post(`${geniusPayApi()}/payments`, {
       amount: calculatedAmount,
-      description: description || `Abonnement Bamousso RH - Formule ${normalizedPlan}`,
+      description,
       currency: "XOF",
       metadata: metadata,
-      success_url: `${cleanFrontendUrl}/payment-success?${isNewRegistration ? `email=${encodeURIComponent(regData.email)}` : `companyId=${companyId}`}`,
+      success_url: `${cleanFrontendUrl}/payment-success?companyId=${encodeURIComponent(companyId)}`,
       error_url: `${cleanFrontendUrl}/payment-cancelled`,
     }, {
       headers: {
@@ -298,7 +253,7 @@ export const initiatePayment = async (req: Request, res: Response) => {
         'Authorization': `Bearer ${apiSecret}`,
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'Idempotency-Key': idempotencyKey || crypto.randomUUID()
+        'Idempotency-Key': crypto.randomUUID()
       },
       timeout: 15000,
     });
@@ -306,19 +261,15 @@ export const initiatePayment = async (req: Request, res: Response) => {
     if (response.data && response.data.data && response.data.data.checkout_url) {
       const transactionId = response.data.data.transaction_id || response.data.data.id || response.data.data.reference;
 
-      // Seules les entreprises déjà enregistrées créent une ligne PENDING dans payment
-      if (companyId && !isNewRegistration) {
-        await prisma.payment.create({
-          data: {
-            amount: calculatedAmount,
-            reference: `BAM-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-            externalId: transactionId.toString(),
-            status: "PENDING",
-            companyId: companyId,
-            description: description || `Abonnement Bamousso - ${normalizedPlan}`,
-          }
-        });
-      }
+      if (!transactionId) throw new Error("Référence de transaction manquante");
+      await prisma.payment.create({
+        data: {
+          amount: calculatedAmount, reference: `BAM-${crypto.randomUUID()}`,
+          externalId: String(transactionId), providerRef: String(response.data.data.reference || transactionId),
+          billingCycle, kind: isAddOn ? "ADD_ON" : "SUBSCRIPTION",
+          status: "PENDING", companyId, description,
+        }
+      });
 
       return res.json({
         success: true,
@@ -344,7 +295,7 @@ export const initiatePayment = async (req: Request, res: Response) => {
 };
 
 // Les deux points d’entrée confirment la transaction auprès du prestataire.
-async function verifyMerchantPayment(reference: unknown) {
+export async function verifyMerchantPayment(reference: unknown, refundOnly = false) {
   if (typeof reference !== 'string' || !/^[a-zA-Z0-9_-]{1,120}$/.test(reference)) return { success: false };
   const apiKey = process.env.GENIUSPAY_KEY;
   const apiSecret = process.env.GENIUSPAY_SECRET;
@@ -354,7 +305,12 @@ async function verifyMerchantPayment(reference: unknown) {
     timeout: 10000,
   });
   const payment = response.data?.data;
-  if (!payment || !['completed', 'SUCCESS'].includes(payment.status)) return { success: false };
+  if (payment?.status === 'refunded') {
+    const id = String(payment.transaction_id || payment.id || payment.reference || reference);
+    const recorded = await recordProviderRefund(id, Number(payment.amount), payment.currency);
+    return { success: false, refunded: recorded };
+  }
+  if (refundOnly || !payment || (payment.currency && payment.currency !== 'XOF') || !['completed', 'SUCCESS'].includes(payment.status)) return { success: false };
   const id = String(payment.transaction_id || payment.id || payment.reference || reference);
   return processSuccessfulPayment(id, payment.amount, payment.metadata || {});
 }
@@ -362,10 +318,10 @@ async function verifyMerchantPayment(reference: unknown) {
 export const handleWebhook = async (req: Request, res: Response) => {
   try {
     const { event, data } = req.body;
-    if (event === 'payment.success' || ['completed', 'SUCCESS'].includes(data?.status)) {
+    if (event === 'payment.refunded' || data?.status === 'refunded' || event === 'payment.success' || ['completed', 'SUCCESS'].includes(data?.status)) {
       const reference = data?.reference || data?.transaction_id || data?.id;
       const result = await verifyMerchantPayment(reference == null ? undefined : String(reference));
-      if (!result.success) return res.status(503).send('Paiement non confirmé');
+      if (!result.success && !('refunded' in result && result.refunded)) return res.status(503).send('Paiement non confirmé');
     }
     res.status(200).send('OK');
   } catch {

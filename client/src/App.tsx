@@ -28,6 +28,8 @@ import CertificateVerification from "./pages/CertificateVerification";
 import Features from './pages/Features';
 import { AcademyAdmin, AcademyTeam } from "./pages/AcademyManagement";
 import MainLayout from './layouts/MainLayout';
+import { RefundPage, RefundAdmin } from './pages/Refunds';
+import { SubscriptionPage } from './pages/Discovery';
 import Register from './pages/Register';
 import AccountChoice, { PersonalRegistration } from './pages/AccountChoice';
 import { CompanyWorkspace, JobsPage, PersonalWorkspace, RecruitmentWorkspace } from './pages/CareerWorkspaces';
@@ -112,6 +114,8 @@ function App() {
                 <Route path="/espace-personnel" element={<PersonalWorkspace />} />
               </Route>
               <Route element={<ProtectedRoute allowedRoles={['COMPANY_ADMIN']} />}>
+                <Route path="/remboursement" element={<RefundPage />} />
+                <Route path="/abonnement" element={<SubscriptionPage />} />
                 <Route path="/espace-entreprise" element={<CompanyWorkspace />} />
                 <Route path="/espace-entreprise/recrutement" element={<RecruitmentWorkspace />} />
               </Route>
@@ -131,6 +135,7 @@ function App() {
 
                   {/* Super Admin Route */}
                   <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN']} />}>
+                    <Route path="/dashboard/super-admin/remboursements" element={<RefundAdmin />} />
                     <Route path="/dashboard/super-admin" element={<DashboardSuperAdmin />} />
                     <Route path="/academie/gestion" element={<AcademyAdmin />} />
                     <Route path="/dashboard/super-admin/offline" element={<SuperAdminOfflineClients />} />

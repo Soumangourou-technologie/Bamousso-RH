@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, Loader2, AlertCircle } from 'lucide-react';
 import { trackMetaEvent } from '../utils/metaPixel';
 import { useAuth } from '../context/AuthContext';
+import { API_URL } from '../utils/api';
 import { accountHome } from '../utils/navigation';
 
 const PaymentSuccess = () => {
@@ -28,7 +29,7 @@ const PaymentSuccess = () => {
 
       try {
         const url = `/api/payment/confirm/${encodeURIComponent(token)}`;
-        const apiUrl = import.meta.env.VITE_API_URL || '';
+        const apiUrl = API_URL;
         const response = await fetch(`${apiUrl}${url}`, {
           headers: { 
             'Accept': 'application/json'

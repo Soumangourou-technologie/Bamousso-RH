@@ -33,7 +33,6 @@ const Payment = () => {
         amount: plan.finalPrice.toString(),
         description: `Abonnement Bamousso - Formule ${plan.name}${location.state?.extraEmployees > 0 ? ` (+${location.state.extraEmployees} employés)` : ''}`,
         companyId: companyId,
-        pendingToken: location.state?.pendingToken,
         plan: plan.id || plan.name,
         billingCycle: location.state?.billingCycle || 'MONTHLY',
         extraEmployees: location.state?.extraEmployees || 0,
@@ -85,8 +84,9 @@ const Payment = () => {
           <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white flex items-center justify-center gap-3">
             <Lock className="w-8 h-8 text-green-500" /> Paiement Sécurisé
           </h2>
+          <button className="underline my-2" onClick={() => navigate(-1)}>Retour</button>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
-            Finalisez la création de votre espace <span className="font-bold">{companyName}</span>
+            Confirmez votre commande pour <span className="font-bold">{companyName}</span>
           </p>
         </div>
 
@@ -111,17 +111,21 @@ const Payment = () => {
               <div className="pt-4 border-t border-gray-100 dark:border-gray-700">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600 dark:text-gray-400">Total</span>
-                  <span className="text-2xl font-black text-orange-500">{plan.finalPrice.toLocaleString()} FCFA</span>
+                  <span className="text-2xl font-black text-orange-500">{plan.finalPrice.toLocaleString('fr-FR')} FCFA</span>
                 </div>
               </div>
             </div>
 
+            {!location.state?.isAddOn && <p className="mb-3 text-sm text-gray-700 dark:text-gray-200">
+              {location.state?.billingCycle === 'YEARLY' ? 'Abonnement annuel · 365 jours' :
+                'Abonnement mensuel · 30 jours. Garantie de remboursement intégral de 14 jours après activation du premier abonnement mensuel uniquement, hors renouvellements et options. Demande dans votre espace entreprise.'}
+            </p>}
             <div className="space-y-3">
               <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                <CheckCircle className="w-4 h-4 text-green-500" /> Paiement 100% sécurisé
+                <CheckCircle className="w-4 h-4 text-green-500" /> Paiement via GeniusPay
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-                <CheckCircle className="w-4 h-4 text-green-500" /> Activation immédiate
+                <CheckCircle className="w-4 h-4 text-green-500" /> Activation après confirmation
               </div>
             </div>
           </div>
@@ -176,9 +180,7 @@ const Payment = () => {
 
             <div className="bg-orange-50 dark:bg-orange-900/20 p-6 rounded-2xl mb-8 border border-orange-100 dark:border-orange-800">
               <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed text-center font-medium">
-                Paiement par Mobile Money (Wave, Orange, MTN, Moov) ou Carte Bancaire 100% sécurisé.
-                <br /><br />
-                Vous allez être redirigé vers notre plateforme certifiée GeniusPay pour finaliser votre paiement.
+                Sélectionnez votre moyen de paiement sur GeniusPay. Vous pourrez revenir dans votre espace après la confirmation.
               </p>
             </div>
 
@@ -192,7 +194,7 @@ const Payment = () => {
                   <Loader2 className="w-6 h-6 animate-spin" />
                 ) : (
                   <>
-                    <Lock className="w-5 h-5" /> Payer {plan.finalPrice.toLocaleString()} FCFA
+                    <Lock className="w-5 h-5" /> Payer {plan.finalPrice.toLocaleString('fr-FR')} FCFA
                   </>
                 )}
               </button>

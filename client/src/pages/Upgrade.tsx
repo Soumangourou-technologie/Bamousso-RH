@@ -68,6 +68,7 @@ const UpgradePlan = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const discovery = company?.subscriptionStatus === 'DISCOVERY';
   const currentPlan = company?.plan || 'FITINI';
   const currentExtraEmployees = company?.extraEmployees || 0;
 
@@ -84,7 +85,7 @@ const UpgradePlan = () => {
   // Mode de paiement : si même plan + abonnement actif, l'admin peut payer uniquement les employés supplémentaires (ADD_ON)
   const [actionType, setActionType] = useState<'ADD_ON' | 'FULL'>('ADD_ON');
 
-  const isAddOnMode = isSamePlan && isSubscriptionActive && actionType === 'ADD_ON';
+  const isAddOnMode = isSamePlan && billingCycle === company?.billingCycle && isSubscriptionActive && actionType === 'ADD_ON';
 
   // Coût unitaire des employés
   const extraUnitCost = billingCycle === 'YEARLY' ? EXTRA_EMPLOYEE_COST_MONTHLY * 12 : EXTRA_EMPLOYEE_COST_MONTHLY;
@@ -134,10 +135,10 @@ const UpgradePlan = () => {
           <Sparkles className="w-4 h-4 animate-pulse" /> Gestion des Abonnements
         </div>
         <h1 className="text-3xl md:text-4xl font-black text-gray-900 dark:text-white tracking-tighter relative z-10">
-          Renouvelez ou faites évoluer <span className="bg-linear-to-r from-brand-primary to-brand-accent bg-clip-text text-transparent">{company?.name}</span>
+          {discovery ? 'Activez les outils de' : 'Renouvelez ou faites évoluer'} <span className="bg-linear-to-r from-brand-primary to-brand-accent bg-clip-text text-transparent">{company?.name}</span>
         </h1>
         <p className="text-gray-500 dark:text-gray-400 text-sm md:text-base max-w-2xl mx-auto font-medium relative z-10">
-          Renouvelez votre formule actuelle ou débloquez un niveau supérieur pour accompagner la croissance de votre entreprise.
+          {discovery ? 'Votre compte reste gratuit. Sélectionnez une formule pour utiliser les outils avec vos propres données.' : 'Choisissez votre formule et votre durée.'}
         </p>
       </div>
 
@@ -145,12 +146,12 @@ const UpgradePlan = () => {
           {/* Panneau de gauche : Sélection des formules éligibles */}
           <div className="lg:col-span-2 space-y-6">
             <div className="flex flex-col md:flex-row items-center justify-between mb-4 gap-4">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <h3 className="text-lg font-black text-gray-900 dark:text-white uppercase tracking-tight flex items-center gap-2">
                   <Zap className="w-5 h-5 text-brand-primary" /> Formules Disponibles
                 </h3>
                 <span className="text-xs font-bold text-gray-400 bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-xl">
-                  Actuelle : <span className="text-brand-primary font-black">{currentPlan}</span>
+                  {discovery ? 'Conseillée' : 'Actuelle'} · <span className="text-brand-primary font-black">{currentPlan}</span>
                 </span>
               </div>
               <PricingToggle billingCycle={billingCycle} onChange={setBillingCycle} />
@@ -171,6 +172,8 @@ const UpgradePlan = () => {
                     <motion.div
                       whileHover={{ y: -4 }}
                       key={plan.id}
+                      role="button" tabIndex={0} aria-pressed={isSelected}
+                      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedPlan(plan.id as PlanType); } }}
                       onClick={() => setSelectedPlan(plan.id as PlanType)}
                       className={`cursor-pointer group relative flex flex-col bg-white dark:bg-gray-800 p-6 rounded-3xl border-2 shadow-sm transition-all duration-300 ${
                         isSelected 
@@ -194,11 +197,11 @@ const UpgradePlan = () => {
                             <h4 className="font-black text-xl text-gray-900 dark:text-white">{plan.name}</h4>
                             {plan.id === currentPlan ? (
                               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-                                Renouvellement
+                                {discovery ? 'Conseillée' : 'Renouvellement'}
                               </span>
                             ) : (
                               <span className="text-[10px] font-black uppercase tracking-wider text-brand-primary bg-brand-primary/10 px-2 py-0.5 rounded-md border border-brand-primary/20">
-                                Upgrade
+                                Autre formule
                               </span>
                             )}
                           </div>
@@ -209,6 +212,9 @@ const UpgradePlan = () => {
                         {plan.description}
                       </p>
 
+                      <p className="mb-4 font-bold text-text-primary">
+                        {(billingCycle === 'YEARLY' ? PRICING_PLANS[plan.id as PlanType].priceYearly : PRICING_PLANS[plan.id as PlanType].priceMonthly).toLocaleString('fr-FR')} FCFA / {billingCycle === 'YEARLY' ? 'an' : 'mois'}
+                      </p>
                       <hr className="border-gray-100 dark:border-gray-700/50 mb-5" />
 
                       <ul className="space-y-3 flex-1">
@@ -283,7 +289,7 @@ const UpgradePlan = () => {
                 <hr className="border-gray-100 dark:border-gray-700/50" />
 
                 {/* Choix d'action pour le même plan actif */}
-                {isSamePlan && isSubscriptionActive && (
+                {isSamePlan && billingCycle === company?.billingCycle && isSubscriptionActive && (
                   <div className="bg-brand-primary/5 p-3 rounded-2xl border border-brand-primary/20 space-y-2">
                     <span className="text-[10px] font-black uppercase text-brand-primary tracking-wider">Option de facturation</span>
                     <div className="space-y-1.5">
@@ -305,7 +311,7 @@ const UpgradePlan = () => {
                           onChange={() => setActionType('FULL')}
                           className="accent-brand-primary"
                         />
-                        <span>Renouveler la formule complète (+30 jours)</span>
+                        <span>Renouveler la formule complète</span>
                       </label>
                     </div>
                   </div>
@@ -344,16 +350,17 @@ const UpgradePlan = () => {
               </div>
 
               <div className="mt-8 pt-6 border-t border-gray-100 dark:border-gray-700 relative z-10 space-y-6">
+                <p className="font-bold text-lg" aria-live="polite">Total · {calculateTotal().toLocaleString('fr-FR')} FCFA</p>
                 <button
                   onClick={handleProceedToPayment}
-                  disabled={!selectedPlanDetails}
+                  disabled={!selectedPlanDetails || calculateTotal() <= 0}
                   className="w-full bg-linear-to-r from-brand-primary to-brand-accent text-white py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-lg shadow-brand-primary/25 hover:shadow-brand-primary/45 hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:pointer-events-none"
                 >
                   Continuer vers le paiement <ArrowRight className="w-4 h-4" />
                 </button>
 
                 <p className="text-[10px] text-center text-gray-400 font-medium">
-                  Le paiement est traité via GeniusPay. Votre offre et sa durée de 30 jours seront appliquées immédiatement après validation.
+                  Paiement via GeniusPay. {isAddOnMode ? 'La durée reste inchangée.' : 'Activation après confirmation pour ' + (billingCycle === 'YEARLY' ? '365 jours.' : '30 jours.')}
                 </p>
               </div>
             </div>

@@ -36,7 +36,16 @@ const ProtectedRoute = ({ allowedRoles, allowedPermissions, allowPersonal }: Pro
 
   // Sécurité renforcée : Si l'entreprise n'est pas activée ou est verrouillée (sauf SUPER_ADMIN)
   if (user.role !== 'SUPER_ADMIN' && company) {
-    const isInactiveOrLocked = company.isActive === false || company.isLocked === true || company.subscriptionStatus === 'PENDING';
+    const owner = user.role === 'COMPANY_ADMIN';
+    const expired = !!company.subscriptionEndsAt && Date.parse(company.subscriptionEndsAt) <= Date.now();
+    if (owner && location.pathname === '/remboursement' && company.subscriptionStatus === 'SUSPENDED') return <Outlet />;
+    if (company.subscriptionStatus === 'DISCOVERY' && company.isActive !== false && !company.isLocked) {
+      if (!owner) return location.pathname === '/locked' ? <Outlet /> : <Navigate to="/locked" replace />;
+      if (!['/espace-entreprise', '/abonnement', '/remboursement'].includes(location.pathname)) {
+        return <Navigate to={location.pathname === '/dashboard' ? '/espace-entreprise' : '/abonnement'} replace />;
+      }
+    }
+    const isInactiveOrLocked = expired || company.subscriptionStatus === 'SUSPENDED' || company.isActive === false || company.isLocked === true || company.subscriptionStatus === 'PENDING';
     const allowedUnpaidPaths = ['/locked', '/payment', '/payment-success', '/payment-cancelled'];
 
     if (isInactiveOrLocked && !allowedUnpaidPaths.includes(location.pathname)) {

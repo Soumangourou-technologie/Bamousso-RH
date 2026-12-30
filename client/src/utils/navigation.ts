@@ -14,6 +14,6 @@ export function loginDestination(role: string, from?: unknown) {
   if (publicDestinations.includes(pathname)) return from;
   if (role === 'PERSONAL') return pathname === '/espace-personnel' ? from : accountHome(role);
   if (pathname === '/espace-personnel') return accountHome(role);
-  const protectedDestinations = ['/dashboard', '/employees', '/departments', '/leaves', '/attendance', '/documents', '/announcements', '/settings', '/tasks', '/messaging', '/salaries', '/accounting', '/analytics', '/conflicts', '/suggestions', '/explanations', '/work-schedules', '/support', '/roles', '/upgrade-plan', '/client-registration', '/client-registrations', '/espace-entreprise', '/sales', '/missions', '/academie/equipe', '/academie/gestion', '/annuaire-pro/ma-fiche', '/annuaire-pro/cotations', '/annuaire-pro/commandes'];
+  const protectedDestinations = ['/remboursement', '/abonnement', '/dashboard', '/employees', '/departments', '/leaves', '/attendance', '/documents', '/announcements', '/settings', '/tasks', '/messaging', '/salaries', '/accounting', '/analytics', '/conflicts', '/suggestions', '/explanations', '/work-schedules', '/support', '/roles', '/upgrade-plan', '/client-registration', '/client-registrations', '/espace-entreprise', '/sales', '/missions', '/academie/equipe', '/academie/gestion', '/annuaire-pro/ma-fiche', '/annuaire-pro/cotations', '/annuaire-pro/commandes'];
   return protectedDestinations.some(path => pathname === path || pathname.startsWith(`${path}/`)) ? from : accountHome(role);
 }

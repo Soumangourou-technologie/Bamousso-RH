@@ -17,14 +17,14 @@ const PaymentCancelled = () => {
         </div>
         <h1 className="text-3xl font-bold mb-4 text-gray-900 dark:text-white">Paiement Annulé</h1>
         <p className="text-gray-600 dark:text-gray-400 mb-8">
-          Le processus de paiement a été interrompu. Aucune transaction n'a été effectuée.
+          Paiement interrompu. Votre compte reste disponible. En cas de débit, vérifiez votre abonnement avant de réessayer.
         </p>
         <div className="flex flex-col gap-4">
           <button 
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/dashboard')}
             className="bg-gray-900 dark:bg-white text-white dark:text-gray-900 px-8 py-3 rounded-xl font-bold hover:scale-[1.02] transition-all flex items-center justify-center gap-2"
           >
-            <ArrowLeft className="w-5 h-5" /> Retour à l'accueil
+            <ArrowLeft className="w-5 h-5" /> Retour à mon espace
           </button>
         </div>
       </motion.div>

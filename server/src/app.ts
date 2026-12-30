@@ -25,6 +25,7 @@ import announcementRoutes from "./routes/announcement.routes.js";
 import departmentRoutes from "./routes/department.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
 
+import refundRoutes from "./routes/refund.routes.js";
 import paymentRoutes from "./routes/payment.routes.js";
 import superAdminRoutes from "./routes/superadmin.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
@@ -131,6 +132,7 @@ app.use("/api/leaves", apiLimiter, leaveRoutes);            // Gestion des cong√
 app.use("/api/attendances", apiLimiter, attendanceRoutes);  // Pointage
 app.use("/api/documents", apiLimiter, documentRoutes);      // Fiches de paie / Contrats
 app.use("/api/announcements", apiLimiter, announcementRoutes); // Communications internes
+app.use("/api/refunds", apiLimiter, refundRoutes);
 app.use("/api/payment", authLimiter, paymentRoutes);           // Paiements et Webhooks (limit√© car sensible)
 app.use("/api/admin", apiLimiter, superAdminRoutes);               // SUPER_ADMIN & changement de mot de passe
 app.use("/api/analytics", apiLimiter, analyticsRoutes);            // Analytics RH (Bamousso+)

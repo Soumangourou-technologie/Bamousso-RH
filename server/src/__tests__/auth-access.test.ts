@@ -66,3 +66,19 @@ describe('Statut de session et isolation des espaces', () => {
     expect(findCompany).not.toHaveBeenCalled();
   });
 });
+
+describe('Compte découverte', () => {
+  const company = { isActive: true, isLocked: false, subscriptionStatus: 'DISCOVERY' };
+  it.each(['/api/auth/me', '/api/auth/logout'])('conserve la session sur %s', async path => {
+    expect((await request(path, company)).next).toHaveBeenCalled();
+  });
+  it.each(['/api/employees', '/api/attendances', '/api/accounting', '/api/sales'])('bloque %s sans paiement', async path => {
+    const result = await request(path, company);
+    expect(result.status).toHaveBeenCalledWith(402);
+    expect(result.next).not.toHaveBeenCalled();
+  });
+  it('bloque un abonnement arrivé à échéance avant le passage du cron', async () => {
+    const result = await request('/api/employees', { ...company, subscriptionStatus: 'ACTIVE', subscriptionEndsAt: new Date(0) });
+    expect(result.status).toHaveBeenCalledWith(402);
+  });
+});

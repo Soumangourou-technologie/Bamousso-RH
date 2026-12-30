@@ -72,3 +72,31 @@ describe('Destinations de connexion', () => {
   it('oriente le personnel RH vers son tableau de bord', () => expect(accountHome('RH')).toBe('/dashboard/hr'));
   it('écarte la destination entreprise pour un particulier', () => expect(loginDestination('PERSONAL', '/espace-entreprise')).toBe('/espace-personnel'));
 });
+
+describe('Découverte entreprise', () => {
+  it.each(['/espace-entreprise', '/abonnement', '/remboursement'])('ouvre %s avant paiement', path => {
+    state.user = { role: 'COMPANY_ADMIN' };
+    state.company = { subscriptionStatus: 'DISCOVERY', isActive: true };
+    render(<MemoryRouter initialEntries={[path]}><Routes>
+      <Route element={<ProtectedRoute allowedRoles={['COMPANY_ADMIN']} />}>
+        <Route path={path} element={<p>Espace accessible</p>} />
+      </Route>
+    </Routes></MemoryRouter>);
+    expect(screen.getByText('Espace accessible')).toBeDefined();
+  });
+  it('oriente un accès direct au personnel vers les tarifs', () => {
+    state.user = { role: 'COMPANY_ADMIN' };
+    state.company = { subscriptionStatus: 'DISCOVERY', isActive: true };
+    render(<MemoryRouter initialEntries={['/employees']}><Routes>
+      <Route element={<ProtectedRoute />}><Route path="/employees" element={<p>Personnel</p>} /></Route>
+      <Route path="/abonnement" element={<p>Tarifs</p>} />
+    </Routes></MemoryRouter>);
+    expect(screen.getByText('Tarifs')).toBeDefined();
+    expect(screen.queryByText('Personnel')).toBeNull();
+  });
+});
+
+it('annonce l’inscription gratuite et le paiement des outils sur la page entreprise', () => {
+  render(<MemoryRouter><Audience kind="company" /></MemoryRouter>);
+  expect(screen.getByText(/Créez gratuitement votre espace/).textContent).toContain('abonnement');
+});
